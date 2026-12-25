@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — sound in the browser (26 December 2026)
+
+- The web version's sound now matches the game: every beep is played at its own time and for its own length (before,
+  short beeps could be dropped or run together). Checked note by note against the desktop emulator.
+
 ## 1.1 — the app in your browser (25 December 2026)
 
 - **TamaKit on the web:** the whole app as a static site (GitHub Pages or any web host), nothing to install. Add your

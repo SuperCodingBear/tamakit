@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE).
 """Build TamaKit's web version: the whole app as a static site (GitHub Pages or any web server), running in the browser.
 
-usage: python3 tools/make_web.py SRC OUTDIR
+usage: python3 tools/make_web.py SRC OUTDIR [--source URL]   (URL: where the source is published, named in THIRD_PARTY.md)
   SRC     a TamaKit tree to build from: the public export (tools/make_public.py) for the public site
   OUTDIR  the site, ready to publish as it is
 
@@ -51,8 +51,10 @@ def pack(src, out):
 
 
 def main():
-    if len(sys.argv) != 3: print(__doc__); sys.exit(2)
-    src, out = map(os.path.abspath, sys.argv[1:])
+    args = sys.argv[1:]; source = ''
+    if '--source' in args: i = args.index('--source'); source = args[i + 1]; del args[i:i + 2]   # where the site's source is published
+    if len(args) != 2: print(__doc__); sys.exit(2)
+    src, out = map(os.path.abspath, args)
     if os.path.exists(out): shutil.rmtree(out)
     os.makedirs(os.path.join(out, 'pyodide')); nm = deps()
     static = os.path.join(src, 'tamakit', 'gui', 'static')
@@ -75,12 +77,27 @@ def main():
     n = pack(src, os.path.join(out, 'kit.zip'))
     for f in ('LICENSE', 'CREDITS.md'):
         if os.path.exists(os.path.join(src, f)): shutil.copy(os.path.join(src, f), out)
+    # the licence texts that go with the copies this site hands out (licenses/), and where each source is
+    import ziglang
+    lic = os.path.join(out, 'licenses'); os.makedirs(lic, exist_ok=True)
+    zl = os.path.join(os.path.dirname(ziglang.__file__), 'lib', 'libc')
+    for f, to in ((os.path.join(nm, '@bjorn3', 'browser_wasi_shim', 'LICENSE-MIT'), 'browser_wasi_shim-LICENSE-MIT.txt'),
+                  (os.path.join(nm, '@bjorn3', 'browser_wasi_shim', 'LICENSE-APACHE'), 'browser_wasi_shim-LICENSE-APACHE.txt'),
+                  ('/usr/share/common-licenses/MPL-2.0', 'pyodide-MPL-2.0.txt'),
+                  (os.path.join(src, 'emu', 'LICENSE'), 'tamalib-LICENSE.txt'),
+                  (os.path.join(zl, 'wasi', 'LICENSE'), 'wasi-libc-LICENSE.txt'), (os.path.join(zl, 'wasi', 'LICENSE-MIT'), 'wasi-libc-LICENSE-MIT.txt'),
+                  (os.path.join(zl, 'wasi', 'LICENSE-APACHE'), 'wasi-libc-LICENSE-APACHE.txt'), (os.path.join(zl, 'wasi', 'LICENSE-APACHE-LLVM'), 'wasi-libc-LICENSE-APACHE-LLVM.txt'),
+                  (os.path.join(zl, 'musl', 'COPYRIGHT'), 'musl-COPYRIGHT.txt')):
+        if not os.path.exists(f): sys.exit(f'licence text missing: {f}')
+        shutil.copy(f, os.path.join(lic, to))
+    where = f'the TamaKit source this site was built from: {source}' if source else 'the TamaKit source this site was built from'
     open(os.path.join(out, 'THIRD_PARTY.md'), 'w').write(
         '# Third-party software in this site\n\n'
-        '- **Pyodide** (`pyodide/`): Python for the browser, Mozilla Public License 2.0. https://pyodide.org\n'
-        '- **browser_wasi_shim** (`wasi/`): MIT or Apache-2.0. https://github.com/bjorn3/browser_wasi_shim\n'
-        '- **tamalib** (inside `tamacov.wasm` and `live.wasm`): by Jean-Christophe Rona, GPL-2.0-or-later.\n'
-        '- **wasi-libc** (inside both .wasm files, from Zig): MIT / Apache-2.0 and compatible licences.\n'
+        'Licence texts are in `licenses/`. TamaKit itself: LICENSE (GPL-3.0-or-later) and CREDITS.md.\n\n'
+        '- **Pyodide** (`pyodide/`, unchanged): Python for the browser, Mozilla Public License 2.0 (`licenses/pyodide-MPL-2.0.txt`). Source: https://github.com/pyodide/pyodide\n'
+        '- **browser_wasi_shim** (`wasi/`, unchanged): MIT or Apache-2.0 (`licenses/browser_wasi_shim-*`). https://github.com/bjorn3/browser_wasi_shim\n'
+        f'- **tamalib** (inside `tamacov.wasm` and `live.wasm`): by Jean-Christophe Rona, GPL-2.0-or-later (`licenses/tamalib-LICENSE.txt`). Its source, and the source of both .wasm files, is in {where} (`emu/`, `tools/tamatool_ref/lib/`, `web/live.c`).\n'
+        '- **wasi-libc** and the **musl** parts it includes (inside both .wasm files, from Zig): `licenses/wasi-libc-*`, `licenses/musl-COPYRIGHT.txt`.\n'
         '- **Font Awesome Free** icons (`faicons.js`, the live player\'s care-menu icons): by Fonticons, Inc., CC BY 4.0. https://fontawesome.com\n')
     open(os.path.join(out, '.nojekyll'), 'w').write('')               # GitHub Pages: serve every file as it is
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)

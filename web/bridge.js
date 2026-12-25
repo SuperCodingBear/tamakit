@@ -20,7 +20,7 @@
   const json = (status, obj) => ({ status, body: new TextEncoder().encode(JSON.stringify(obj)), headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
   // ---- live play: the desktop server's Live, in the page (same answers: tamakit/gui/server.py)
-  const LV = { mod: null, ex: null, sid: null, rom: null, sha: '', v: 0, ev: [], e0: 0, frame: '', icons: '', ram: null, speed: 1, paused: false, timer: null, last: 0, lastRam: 0, freq: -1, buzz: -1 };
+  const LV = { mod: null, ex: null, sid: null, rom: null, sha: '', v: 0, ev: [], e0: 0, frame: '', icons: '', ram: null, speed: 1, paused: false, timer: null, last: 0, lastRam: 0, freq: -1, buzz: -1, wake: [] };
   async function liveEx() {
     if (LV.ex) return LV.ex;
     const { WASI, File, OpenFile, ConsoleStdout } = await import('./wasi/index.js');
@@ -29,21 +29,54 @@
     wasi.initialize(instance); return (LV.ex = instance.exports);
   }
   const u8 = (p, n) => new Uint8Array(LV.ex.memory.buffer, p, n);
+  // Sound: every buzzer change comes with its emulated time; each is scheduled on the audio clock at that time (a
+  // fixed short delay behind), so short beeps and their rhythm come out as the game plays them. The app page's own
+  // tone player is not used here (no S / E events are passed on). Volume and the square wave match it.
+  const SND = { osc: null, gain: null, ctx: null, freq: 0, on: 0, heard: false, LAT: 0.08, at: 0, emuAt: 0 };
+  function sndCtx() {
+    const A = typeof LIVE !== 'undefined' ? LIVE.audio : null; if (!A) return null;
+    if (SND.ctx !== A) { SND.ctx = A; SND.osc = A.createOscillator(); SND.gain = A.createGain(); SND.osc.type = 'square'; SND.gain.gain.value = 0;
+      SND.osc.connect(SND.gain).connect(A.destination); SND.osc.start(); }
+    if (A.state === 'suspended') A.resume().catch(() => {});
+    return A;
+  }
+  const allowed = () => !!LV.timer && !LV.paused && (typeof LIVE === 'undefined' || LIVE.sound !== false);
+  function sndSet(t) { const A = SND.ctx; if (SND.freq > 200) SND.osc.frequency.setValueAtTime(SND.freq / 10, t); SND.gain.gain.setValueAtTime(SND.on && SND.freq > 200 && allowed() ? 0.04 : 0, t); }
+  function sndSilence() { if (SND.ctx && SND.gain) { SND.gain.gain.cancelScheduledValues(SND.ctx.currentTime); SND.gain.gain.setValueAtTime(0, SND.ctx.currentTime); } }
+  function sndFrame(ex, dtReal, emuSecs) {
+    const n = ex.live_sound_n(); const A = sndCtx();
+    if (n && A) {
+      // frames laid end to end on the audio clock (each frame's notes keep their exact spacing, also across frames);
+      // re-anchored only when that line drifts away from the clock (a stalled tab, a slow frame)
+      const end = SND.at + dtReal; if (!(end > A.currentTime + 0.02 && end < A.currentTime + SND.LAT + 0.12)) SND.at = A.currentTime + SND.LAT - dtReal;
+      const a = new Int32Array(ex.memory.buffer, ex.live_sound(), n * 3), base = SND.at, k = emuSecs > 0 ? dtReal / emuSecs : 0;
+      for (let i = 0; i < n; i++) {
+        if (a[3 * i + 1] === 0) SND.freq = a[3 * i + 2]; else SND.on = a[3 * i + 2];
+        if (LV.sndlog) LV.sndlog.push([SND.emuAt + a[3 * i] / 32768, a[3 * i + 1], a[3 * i + 2], emuSecs > 0 ? emuSecs / dtReal : 0]);   // tests: what the emulator did, when
+        sndSet(Math.max(A.currentTime, base + Math.min(emuSecs, a[3 * i] / 32768) * k));
+      }
+    } else if (n) { for (let i = 0, a = new Int32Array(ex.memory.buffer, ex.live_sound(), n * 3); i < n; i++) { if (a[3 * i + 1] === 0) SND.freq = a[3 * i + 2]; else SND.on = a[3 * i + 2]; } }
+    ex.live_sound_clear(); SND.at += dtReal; SND.emuAt += emuSecs;                          // where the next frame starts on the audio clock
+    const heard = allowed(); if (heard !== SND.heard) { SND.heard = heard; if (!heard) sndSilence(); else if (A) sndSet(A.currentTime); }   // muted, paused or stopped: quiet now
+  }
   function tick() {
-    const ex = LV.ex, now = performance.now(), dt = Math.min(0.25, (now - LV.last) / 1000); LV.last = now;
-    if (!LV.paused) ex.live_run(Math.round((LV.speed > 0 ? dt * LV.speed : 0.5) * 32768));
+    const v0 = LV.v, ex = LV.ex, now = performance.now(), dt = Math.min(0.25, (now - LV.last) / 1000); LV.last = now;
+    const emu = LV.paused ? 0 : (LV.speed > 0 ? dt * LV.speed : 0.5);
+    if (!LV.paused) ex.live_run(Math.round(emu * 32768));
+    sndFrame(ex, dt, emu);
     const s = u8(ex.live_screen(), 520); let f = '', ic = '';
     for (let i = 0; i < 512; i++) f += s[i] ? '#' : '.'; for (let i = 512; i < 520; i++) ic += s[i] ? '1' : '0';
     if (f !== LV.frame || ic !== LV.icons) { LV.frame = f; LV.icons = ic; LV.v++; }
     const fq = ex.live_freq(), bz = ex.live_buzz();
-    if (fq !== LV.freq) { LV.freq = fq; LV.ev.push('S ' + fq); LV.v++; } if (bz !== LV.buzz) { LV.buzz = bz; LV.ev.push('E ' + bz); LV.v++; }
+    LV.freq = fq; LV.buzz = bz;                                     // sound is played here (sndFrame), not by the page
     if (LV.ev.length > 400) { LV.e0 += 200; LV.ev = LV.ev.slice(200); }
     if (now - LV.lastRam >= 1000) { LV.lastRam = now; const r = u8(ex.live_ram(), 0x300); let hx = ''; for (let i = 0; i < 0x300; i++) hx += r[i].toString(16).toUpperCase(); LV.ram = { t: Math.round(ex.live_seconds() * 10) / 10, hex: hx }; LV.v++; }
+    if (LV.v !== v0 && LV.wake.length) { const w = LV.wake; LV.wake = []; w.forEach(f => f()); }   // something new: answer waiting polls now
   }
   const b64 = a => { let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-  const stopLive = () => { clearInterval(LV.timer); LV.timer = null; LV.sid = null; };
+  const stopLive = () => { clearInterval(LV.timer); LV.timer = null; LV.sid = null; sndSilence(); SND.heard = false; };
   async function play(path, q, body) {
     const B = body ? JSON.parse(body) : {}, Q = Object.fromEntries(new URLSearchParams(q));
     const need = () => { if (!LV.sid || (B.sid || Q.sid) !== LV.sid) throw new Error('that game is not running any more: press Play again'); };
@@ -60,7 +93,7 @@
     need();
     if (path === 'play/poll') {
       const v = Number(Q.v || 0), e = Number(Q.e || 0);
-      if (LV.v <= v) await new Promise(r => setTimeout(r, 120));
+      if (LV.v <= v) await new Promise(r => { const t = setTimeout(r, 120); LV.wake.push(() => { clearTimeout(t); r(); }); });
       return { v: LV.v, frame: LV.frame || '.'.repeat(512), icons: LV.icons || '00000000', events: LV.ev.slice(Math.max(0, e - LV.e0)), e: LV.e0 + LV.ev.length, ram: LV.ram, running: !!LV.timer };
     }
     if (path === 'play/keys') { LV.ex.live_buttons(Number(B.mask) & 7); return { ok: true }; }

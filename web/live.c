@@ -3,7 +3,8 @@
    WebAssembly module the page drives every animation frame.
    live_rom(n) -> a buffer for the ROM's n bytes;  live_init(n) after filling it;  live_buttons(mask: 1 A, 2 B, 4 C);
    live_run(ticks): run that many 32768 Hz ticks;  live_screen() -> 512 bytes (1 = dot on, row by row) + 8 icons;
-   live_freq() the buzzer's frequency in dHz, live_buzz() 1 while it sounds;  live_ram() -> 0x300 nibbles;
+   live_freq() the buzzer's frequency in dHz, live_buzz() 1 while it sounds; live_sound() / live_sound_n() /
+   live_sound_clear() every change since the last clear, timed;  live_ram() -> 0x300 nibbles;
    live_seconds() the pet time.  live_poke(addr, value) one RAM nibble.
    Pets: live_save() -> the whole machine in a buffer of live_state_size() bytes, in the desktop's .tkpet layout
    (tools/tamatool_ref/live.c pet_io: the same fields, same order), so pet files move between the two;
@@ -21,7 +22,17 @@ static void h_halt(void) {} static bool_t h_logen(log_level_t l) { return 0; } s
 static void h_sleep(timestamp_t ts) { if ((int)(ts - now) > 0) now = ts; } static timestamp_t h_ts(void) { return now; }
 static void h_upd(void) {} static void h_mat(u8_t x, u8_t y, bool_t v) { if (x < 32 && y < 16) scr[y * 32 + x] = v ? 1 : 0; }
 static void h_icon(u8_t i, bool_t v) { if (i < 8) scr[512 + i] = v ? 1 : 0; }
-static void h_freq(u32_t f) { freq = f; } static void h_play(bool_t e) { buzz = e ? 1 : 0; } static int h_handler(void) { return 0; }
+/* every buzzer change, with when it happened (ticks since the start of this live_run), so the page plays each
+   note at its own time instead of only what the buzzer is doing at the end of a frame */
+#define SNDMAX 2048
+static int snd[SNDMAX * 3], sndn = 0, started = 0; static unsigned long long runstart = 0;
+static void snd_push(int kind, int val) {
+  long long off = 0;
+  if (started) { u32_t t = *cpu_get_state()->tick_counter; off = (long long)(ticks + (u32_t)(t - prevtick)) - (long long)runstart; if (off < 0) off = 0; }
+  if (sndn < SNDMAX) { snd[3 * sndn] = (int)off; snd[3 * sndn + 1] = kind; snd[3 * sndn + 2] = val; sndn++; }
+}
+static void h_freq(u32_t f) { freq = f; snd_push(0, (int)f); } static void h_play(bool_t e) { buzz = e ? 1 : 0; snd_push(1, buzz); }
+static int h_handler(void) { return 0; }
 static hal_t hal = {.malloc = h_malloc, .free = h_free, .halt = h_halt, .is_log_enabled = h_logen, .log = h_log,
   .sleep_until = h_sleep, .get_timestamp = h_ts, .update_screen = h_upd, .set_lcd_matrix = h_mat, .set_lcd_icon = h_icon,
   .set_frequency = h_freq, .play_frequency = h_play, .handler = h_handler};
@@ -30,9 +41,9 @@ EXPORT(live_rom) unsigned char *live_rom(int n) { free(rom); rom = malloc(n); re
 EXPORT(live_init) int live_init(int n) {             /* TamaTool's program_load(), from memory */
   free(prog); int words = n / 2; prog = malloc(words * sizeof(u12_t));
   for (int i = 0; i < words; i++) prog[i] = rom[2 * i + 1] | ((rom[2 * i] & 0xF) << 8);
-  memset(scr, 0, sizeof scr); now = 0; ticks = 0; freq = 0; buzz = 0;
+  memset(scr, 0, sizeof scr); now = 0; ticks = 0; freq = 0; buzz = 0; started = 0; sndn = 0; runstart = 0;
   tamalib_register_hal(&hal); if (tamalib_init(prog, NULL, 1000000)) return 0;
-  tamalib_set_exec_mode(EXEC_MODE_RUN); prevtick = *cpu_get_state()->tick_counter; return 1;
+  tamalib_set_exec_mode(EXEC_MODE_RUN); prevtick = *cpu_get_state()->tick_counter; started = 1; return 1;
 }
 EXPORT(live_buttons) void live_buttons(int m) {
   hw_set_button(BTN_LEFT, (m & 1) ? BTN_STATE_PRESSED : BTN_STATE_RELEASED);
@@ -40,12 +51,15 @@ EXPORT(live_buttons) void live_buttons(int m) {
   hw_set_button(BTN_RIGHT, (m & 4) ? BTN_STATE_PRESSED : BTN_STATE_RELEASED);
 }
 EXPORT(live_run) void live_run(int n) {
-  state_t *st = cpu_get_state(); unsigned long long goal = ticks + (unsigned)n; int steps = 0;
+  state_t *st = cpu_get_state(); unsigned long long goal = ticks + (unsigned)n; int steps = 0; runstart = ticks;
   while (ticks < goal && steps < 2000000) { cpu_step(); u32_t t = *st->tick_counter; ticks += (u32_t)(t - prevtick); prevtick = t; steps++; }
 }
 EXPORT(live_screen) unsigned char *live_screen(void) { return scr; }
 EXPORT(live_freq) int live_freq(void) { return (int)freq; }
 EXPORT(live_buzz) int live_buzz(void) { return buzz; }
+EXPORT(live_sound) int *live_sound(void) { return snd; }          /* [offset ticks, 0 = frequency (dHz) / 1 = on-off, value] x n */
+EXPORT(live_sound_n) int live_sound_n(void) { return sndn; }
+EXPORT(live_sound_clear) void live_sound_clear(void) { sndn = 0; }
 EXPORT(live_seconds) double live_seconds(void) { return ticks / 32768.0; }
 EXPORT(live_ram) unsigned char *live_ram(void) { state_t *st = cpu_get_state(); for (int a = 0; a < 0x300; a++) ram[a] = GET_MEMORY(st->memory, a) & 0xF; return ram; }
 

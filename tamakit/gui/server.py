@@ -15,7 +15,7 @@ WEB = sys.platform == 'emscripten'      # running in the browser (Pyodide, docs/
 from .. import bases
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
-VERSION = '1.1'
+VERSION = '1.1.1'
 # slots by the evolution table (same shape on every base): 1 baby, 2 child, 3 good-care teen, 4 poor-care teen,
 # 5-10 adults from top care to worst, 11 secret. Edition differences checked by comparing the art (20 Dec):
 # P1J/P1-JPtoEN Oyajitchi, P1-EN Bill; P2J/P2-A Pochitchi + Sekitoritchi, P2-B Nyatchi + Charitchi (bicycle),

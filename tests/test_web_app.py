@@ -14,7 +14,7 @@ if subprocess.run([sys.executable, '-m', 'ziglang', 'version'], capture_output=T
 FLOWS = [('beginner_flow', []), ('live_flow', []), ('mod_flow', ['projects/try_these/P1J_eggs_with_pictures.json']), ('translate_flow', []),
          ('gallery_flow', []), ('help_flow', []), ('extras_flow', []), ('tree_flow', []), ('secrets_flow', []), ('scenes_flow', []),
          ('gfx_flow', []), ('tracker_flow', []), ('chart_flow', []), ('editors_flow', []), ('pets_flow', []),
-         ('roster_flow', []), ('batch_flow', []), ('studio_flow', []), ('fit_flow', ['@big'])]
+         ('roster_flow', []), ('batch_flow', []), ('studio_flow', []), ('fit_flow', ['@big']), ('web_sound_flow', [])]
 pick = sys.argv[1:]   # flow names to run (all if none); FLOWJS=path runs that script in place of the flow's own and prints its log
 out = tempfile.mkdtemp(prefix='tkwebapp_'); site = os.path.join(out, 'site')
 t = time.time(); r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'make_web.py'), REPO, site], capture_output=True, text=True)
