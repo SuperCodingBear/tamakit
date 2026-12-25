@@ -1,0 +1,66 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P1J: games pack (PICK, JUMP, DICE, QUICK)",
+ "target": "emulator16",
+ "inputs": {
+  "base": "P1J"
+ },
+ "modules": [
+  {
+   "use": "no_lcd_test"
+  },
+  {
+   "use": "overlay_repack"
+  },
+  {
+   "use": "bank1_tables"
+  },
+  {
+   "use": "overlays_bank1"
+  },
+  {
+   "use": "helpers"
+  },
+  {
+   "use": "game_menu",
+   "params": {
+    "games": [
+     "MG_pick",
+     "MG_jump",
+     "MG_dice",
+     "MG_quick"
+    ],
+    "names": [
+     "PICK",
+     "JUMP",
+     "DICE",
+     "QUICK"
+    ]
+   }
+  },
+  {
+   "use": "minigame",
+   "params": {
+    "program": "../../games/pack/pick.json"
+   }
+  },
+  {
+   "use": "minigame",
+   "params": {
+    "program": "../../games/pack/jump.json"
+   }
+  },
+  {
+   "use": "minigame",
+   "params": {
+    "program": "../../games/pack/dice.json"
+   }
+  },
+  {
+   "use": "minigame",
+   "params": {
+    "program": "../../games/pack/quick.json"
+   }
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TamaKit</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try { const t = localStorage.getItem('tamakit.theme'); if (t && t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span class="egg"></span>TamaKit</div>
+  <div class="proj">
+    <input id="projname" placeholder="untitled project" spellcheck="false" title="Project name (used when saving)">
+    <span id="dirty" class="dirty" hidden>unsaved</span>
+  </div>
+  <div class="actions">
+    <button id="btn-open" title="Open a project or an example">Open</button>
+    <button id="btn-save" title="Save (Ctrl+S); the previous version is kept as a backup">Save</button>
+    <button id="btn-backups" title="Earlier saved versions of this project">Backups</button>
+    <span class="sep"></span>
+    <button id="btn-play" class="primary" title="Build the project if it changed, then play it live (Ctrl+P)">▶ Play</button>
+    <span class="sep"></span>
+    <button id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
+    <span class="sep"></span>
+    <div class="mode" role="group" aria-label="Mode">
+      <button id="mode-beginner" class="on">Beginner</button><button id="mode-advanced">Advanced</button>
+    </div>
+    <span class="sep"></span>
+    <select id="theme" title="Theme" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="grey">Grey</option><option value="dark">Dark</option></select>
+    <span class="sep"></span>
+    <button id="btn-quit" title="Close TamaKit (F11 leaves full screen)" hidden>Quit</button>
+    <button id="btn-help" class="quiet" title="Recipes for the common things, and the tour">Help</button>
+    <button id="btn-report" class="quiet" title="Make a problem report (project, build messages, versions; no ROM contents)">Report a problem</button>
+  </div>
+</header>
+
+<main>
+  <nav id="side"></nav>
+  <section id="view"></section>
+</main>
+
+<div id="toast" hidden></div>
+<dialog id="dlg"><form method="dialog"><div id="dlg-body"></div><menu id="dlg-buttons"></menu></form></dialog>
+<script src="editors.js"></script>
+<script src="chart.js"></script>
+<script src="mock.js"></script>
+<script src="secrets.js"></script>
+<script src="tree.js"></script>
+<script src="gfx.js"></script>
+<script src="live.js"></script>
+<script src="tracker.js"></script>
+<script src="scenes.js"></script>
+<script src="faicons.js"></script>
+<script src="icons.js"></script>
+<script src="builder.js"></script>
+<script src="room.js"></script>
+<script src="pets.js"></script>
+<script src="translate.js"></script>
+<script src="help.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

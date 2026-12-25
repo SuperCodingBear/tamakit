@@ -1,0 +1,44 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P2_games_P2J",
+ "target": "emulator16",
+ "inputs": {
+  "base": "P2J",
+  "p1": "P1-EN-retail"
+ },
+ "modules": [
+  {
+   "use": "overlay_repack"
+  },
+  {
+   "use": "bank1_tables"
+  },
+  {
+   "use": "sleepz_fix"
+  },
+  {
+   "use": "helpers"
+  },
+  {
+   "use": "game_menu"
+  },
+  {
+   "use": "slots"
+  },
+  {
+   "use": "cards_p2"
+  },
+  {
+   "use": "p2_baby_eat_fix"
+  },
+  {
+   "use": "guess_p1"
+  },
+  {
+   "use": "baby_sunfix"
+  },
+  {
+   "use": "poop_sickness"
+  }
+ ]
+}

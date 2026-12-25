@@ -1,0 +1,17 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P1J: the stock food (MEAL / SNACK) and lights (ON / OFF) menus rebuilt as data by the menu engine (M8 exit check)",
+ "target": "emulator16",
+ "inputs": {"base": "P1J"},
+ "modules": [
+  {"use": "bank1_tables"},
+  {"use": "menus", "params": {
+   "icons": {"food": "list:food", "lights": "list:lights"},
+   "lists": {
+    "food": {"entries": [{"stock_text": ["0x0BE8", 0], "do": "meal"}, {"stock_text": ["0x0BE8", 1], "do": "snack"}],
+             "start": {"ram": "0x073"}, "asleep": "back"},
+    "lights": {"entries": [{"stock_text": ["0x0BF0", 0], "do": "lights_on"}, {"stock_text": ["0x0BF0", 1], "do": "lights_off"}],
+               "start": {"ram": "0x04B", "odd": 0, "even": 1}}
+   }}}
+ ]
+}

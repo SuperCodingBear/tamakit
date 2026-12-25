@@ -1,0 +1,22 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P2J clock: 24-hour, time at the bottom, no seconds bar",
+ "about": "P2: 0-23 in the lower half, no seconds bar. 12 KB.",
+ "target": "real12",
+ "inputs": {
+  "base": "P2J"
+ },
+ "modules": [
+  {
+   "use": "no_lcd_test"
+  },
+  {
+   "use": "clock",
+   "params": {
+    "hours": 24,
+    "row": "bottom",
+    "bar": "hidden"
+   }
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "format": "tamakit-project/1",
+ "name": "Rules demo: poop sickness as data, a secret evolution, counters (P1J, emulator; bank1_tables makes room in bank 0)",
+ "output": "P1J_rules_demo",
+ "target": "emulator16",
+ "inputs": {
+  "base": "P1J"
+ },
+ "modules": [
+  {
+   "use": "bank1_tables"
+  },
+  {
+   "use": "rules",
+   "params": {
+    "vars": {
+     "meals": 1,
+     "poops": 1,
+     "ticks": 2
+    },
+    "rules": [
+     {
+      "name": "poop sickness (meal)",
+      "when": "fed_meal",
+      "if": [
+       {
+        "ram": "0x048",
+        "bit": 3,
+        "is": 0
+       },
+       {
+        "ram": "0x05A",
+        "op": "<",
+        "ram2": "0x04D"
+       },
+       {
+        "ram": "0x010",
+        "bit": 0,
+        "is": 0
+       }
+      ],
+      "then": [
+       {
+        "set": [
+         "0x20D",
+         "0x20E",
+         "0x20F"
+        ],
+        "value": 0
+       }
+      ]
+     },
+     {
+      "name": "poop sickness (snack)",
+      "when": "fed_snack",
+      "if": [
+       {
+        "ram": "0x048",
+        "bit": 3,
+        "is": 0
+       },
+       {
+        "ram": "0x05A",
+        "op": "<",
+        "ram2": "0x04D"
+       },
+       {
+        "ram": "0x010",
+        "bit": 0,
+        "is": 0
+       }
+      ],
+      "then": [
+       {
+        "set": [
+         "0x20D",
+         "0x20E",
+         "0x20F"
+        ],
+        "value": 0
+       }
+      ]
+     },
+     {
+      "name": "count meals",
+      "when": "fed_meal",
+      "then": [
+       {
+        "add": "var:meals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "name": "count poops",
+      "when": "event",
+      "if": [
+       {
+        "ram": "0x05C",
+        "op": "==",
+        "value": 4
+       }
+      ],
+      "then": [
+       {
+        "add": "var:poops",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "name": "count main-loop passes",
+      "when": "tick",
+      "then": [
+       {
+        "add": "var:ticks",
+        "value": 1,
+        "wrap": true
+       }
+      ]
+     },
+     {
+      "name": "secret evolution",
+      "when": "evolved",
+      "if": [
+       {
+        "ram": "0x05D",
+        "op": "==",
+        "value": 2
+       },
+       {
+        "ram": "0x042",
+        "op": "==",
+        "value": 0
+       },
+       {
+        "ram": "0x051",
+        "op": "==",
+        "value": 0
+       },
+       {
+        "ram": [
+         "0x046",
+         "0x047"
+        ],
+        "op": "<=",
+        "value": 6,
+        "bcd": true
+       },
+       {
+        "ram": [
+         "0x014",
+         "0x015"
+        ],
+        "op": ">=",
+        "value": 18,
+        "bcd": true
+       }
+      ],
+      "then": [
+       {
+        "set": "0x05D",
+        "value": 11
+       },
+       {
+        "set": "0x050",
+        "value": 15
+       }
+      ],
+      "stop": true
+     }
+    ]
+   }
+  }
+ ]
+}

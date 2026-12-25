@@ -1,0 +1,68 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P1J: new jingles and a sound test (M9 exit check) - sound data moved to a bank-1 page; evolve, hatch, game win and game lose get new jingles; the game icon opens GUESS / SOUND (a sound test of all 20 jingles)",
+ "target": "emulator16",
+ "inputs": {
+  "base": "P1J"
+ },
+ "modules": [
+  {
+   "use": "bank1_tables"
+  },
+  {
+   "use": "overlay_repack"
+  },
+  {
+   "use": "helpers"
+  },
+  {
+   "use": "sounds",
+   "params": {
+    "page": "bank1",
+    "jingles": {
+     "fanfare": "C7:3 F7:3 G#7:3 C8:6 -:2 G#7:3 C8:12",
+     "hatchling": "D6:2 F6:2 G#6:2 C7:2 D7:2 F7:2 G#7:2 C8:8 -:4 C8:2 -:2 C8:8",
+     "yay": "C7:2 D7:2 F7:2 G#7:2 C8:2 G#7:2 C8:10",
+     "aww": "F6:6 -:2 D6:16",
+     "tada": "G#7:4 -:1 G#7:4 C8:16"
+    },
+    "events": {
+     "evolve": "fanfare",
+     "hatch": "hatchling",
+     "game_win": "yay",
+     "game_lose": "aww"
+    }
+   }
+  },
+  {
+   "use": "menus",
+   "params": {
+    "icons": {
+     "game": "list:play"
+    },
+    "games_return": "play",
+    "lists": {
+     "play": {
+      "entries": [
+       {
+        "text": "GUESS",
+        "do": "stock:game"
+       },
+       {
+        "text": "SOUND",
+        "do": "MG_soundtest"
+       }
+      ],
+      "asleep": "back"
+     }
+    }
+   }
+  },
+  {
+   "use": "minigame",
+   "params": {
+    "program": "../../games/examples/soundtest_P1J_sound_demo.json"
+   }
+  }
+ ]
+}

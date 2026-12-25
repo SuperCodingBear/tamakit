@@ -1,0 +1,19 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P1-EN clock: 12-hour moved right, no seconds bar",
+ "about": "The time two columns to the right (AM / PM with it), and no seconds bar. 12 KB.",
+ "target": "real12",
+ "inputs": {
+  "base": "P1-EN-retail"
+ },
+ "modules": [
+  {
+   "use": "clock",
+   "params": {
+    "hours": 12,
+    "shift": 2,
+    "bar": "hidden"
+   }
+  }
+ ]
+}

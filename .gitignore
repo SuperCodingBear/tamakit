@@ -1,0 +1,10 @@
+# ROM images are never committed: users supply their own (copyright). goldens/ holds only hashes and observations.
+roms/*.bin
+*.bin
+build/
+__pycache__/
+*.pyc
+legacy/vram_map.json
+dist/
+build/pyinstaller/
+tests/ui/node_modules/

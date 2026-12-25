@@ -1,0 +1,44 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P1J clock: 24-hour, bottom half, own seconds marks",
+ "about": "The clock screen shows 0-23 in the lower half, one column left, with diamond seconds marks at the top right. 12 KB (original size).",
+ "target": "real12",
+ "inputs": {
+  "base": "P1J"
+ },
+ "modules": [
+  {
+   "use": "no_lcd_test"
+  },
+  {
+   "use": "clock",
+   "params": {
+    "hours": 24,
+    "row": "bottom",
+    "shift": -1,
+    "bar": [
+     [
+      "...",
+      "...",
+      ".#.",
+      "#.#",
+      ".#.",
+      "...",
+      "...",
+      "..."
+     ],
+     [
+      "...",
+      "...",
+      ".#.",
+      "###",
+      ".#.",
+      "...",
+      "...",
+      "..."
+     ]
+    ]
+   }
+  }
+ ]
+}

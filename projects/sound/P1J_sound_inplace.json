@@ -1,0 +1,9 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P1J: a new evolve jingle written in place (fits the 12 KB real hardware)",
+ "target": "real12",
+ "inputs": {"base": "P1J"},
+ "modules": [
+  {"use": "sounds", "params": {"jingles": {"rise": "D6:3 F6:3 G#6:3 C7:3 D7:3 F7:3 G#7:3 C8:6"}, "events": {"evolve": "rise"}}}
+ ]
+}

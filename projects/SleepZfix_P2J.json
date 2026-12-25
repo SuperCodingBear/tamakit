@@ -1,0 +1,8 @@
+{
+ "format": "tamakit-project/1",
+ "name": "Sleep Z fix (P2J)",
+ "output": "P2J_SleepZfix",
+ "target": "real12",
+ "inputs": {"base": "P2J"},
+ "modules": [{"use": "sleepz_fix"}]
+}

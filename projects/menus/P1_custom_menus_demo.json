@@ -1,0 +1,94 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P1 (English): custom menus demo - the game icon opens a 5-line list of games (stock GUESS and two compiled games), the status icon opens a new INFO list (status pages or the lights menu), lights rebuilt as data with typed names (M8 exit check)",
+ "target": "emulator16",
+ "inputs": {
+  "base": "P1-EN-retail"
+ },
+ "modules": [
+  {
+   "use": "overlay_repack"
+  },
+  {
+   "use": "bank1_tables"
+  },
+  {
+   "use": "helpers"
+  },
+  {
+   "use": "menus",
+   "params": {
+    "icons": {
+     "game": "list:play",
+     "status": "list:info",
+     "lights": "list:lights"
+    },
+    "games_return": "play",
+    "lists": {
+     "play": {
+      "entries": [
+       {
+        "text": "GUESS",
+        "do": "stock:game"
+       },
+       {
+        "text": "HI-LO",
+        "do": "MG_hilo"
+       },
+       {
+        "text": "REACT",
+        "do": "MG_react"
+       },
+       {
+        "text": "BACK",
+        "do": "back"
+       }
+      ],
+      "asleep": "back"
+     },
+     "info": {
+      "entries": [
+       {
+        "text": "STATS",
+        "do": "stock:status"
+       },
+       {
+        "text": "LIGHT",
+        "do": "list:lights"
+       }
+      ]
+     },
+     "lights": {
+      "entries": [
+       {
+        "text": "ON",
+        "do": "lights_on"
+       },
+       {
+        "text": "OFF",
+        "do": "lights_off"
+       }
+      ],
+      "start": {
+       "ram": "0x04B",
+       "odd": 0,
+       "even": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "use": "minigame",
+   "params": {
+    "program": "../../games/hilo.json"
+   }
+  },
+  {
+   "use": "minigame",
+   "params": {
+    "program": "../../games/examples/react.json"
+   }
+  }
+ ]
+}

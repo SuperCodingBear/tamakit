@@ -1,0 +1,13 @@
+{
+ "format": "tamakit-project/1",
+ "name": "P1J with bank1_tables only (reference for the menu engine check)",
+ "target": "emulator16",
+ "inputs": {
+  "base": "P1J"
+ },
+ "modules": [
+  {
+   "use": "bank1_tables"
+  }
+ ]
+}

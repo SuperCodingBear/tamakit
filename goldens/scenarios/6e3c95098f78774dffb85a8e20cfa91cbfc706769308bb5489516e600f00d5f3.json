@@ -1,0 +1,127 @@
+{
+ "rom": "P2J_SleepZfix.bin",
+ "hatch": {
+  "ok": true,
+  "observed": {
+   "hatch_second": 318,
+   "char_at_end": 1,
+   "clock_moves": true
+  }
+ },
+ "meal_and_snack": {
+  "ok": true,
+  "observed": {
+   "hunger": [
+    0,
+    4
+   ],
+   "happy": [
+    1,
+    5
+   ],
+   "weight_bcd": [
+    "0x5",
+    "0x5"
+   ]
+  }
+ },
+ "sick_and_cure": {
+  "ok": true,
+  "observed": {
+   "sick_second": 346,
+   "cured": true,
+   "times_sick": 1
+  }
+ },
+ "poop_and_clean": {
+  "ok": true,
+  "observed": {
+   "first_poop_second": 380,
+   "poops_before_clean": 1,
+   "after_clean": 0
+  }
+ },
+ "evolve": {
+  "ok": true,
+  "observed": {
+   "char_before": 1,
+   "char_after": 2,
+   "branch": 1
+  }
+ },
+ "death": {
+  "ok": true,
+  "observed": {
+   "dying_second": 349,
+   "char_cleared_second": 409,
+   "m74": 0
+  }
+ },
+ "game_open_and_quit": {
+  "ok": true,
+  "observed": {
+   "states_during": [
+    1,
+    5
+   ],
+   "state_at_end": 1
+  }
+ },
+ "lights_off_on": {
+  "ok": true,
+  "observed": {
+   "lights": [
+    15,
+    0,
+    15
+   ]
+  }
+ },
+ "lcd_test_mode": {
+  "ok": true,
+  "observed": {
+   "all_on_second": 0.375,
+   "checker_from": 5.375,
+   "two_patterns": true,
+   "pixels_at_end": 79
+  }
+ },
+ "death_sick_three_times": {
+  "ok": true,
+  "observed": {
+   "dying_second": 369
+  }
+ },
+ "death_starved": {
+  "ok": true,
+  "observed": {
+   "char": 2,
+   "dying_second": 404
+  }
+ },
+ "death_sick_too_long": {
+  "ok": true,
+  "observed": {
+   "char": 2,
+   "dying_second": 404
+  }
+ },
+ "baby_spared_starving_and_long_sickness": {
+  "ok": true,
+  "observed": {
+   "dying_second": null
+  }
+ },
+ "death_old_age": {
+  "ok": true,
+  "observed": {
+   "dying_second": 369
+  }
+ },
+ "no_death_below_limits": {
+  "ok": true,
+  "observed": {
+   "dying_second": null
+  }
+ }
+}
