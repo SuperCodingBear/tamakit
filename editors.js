@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Visual editors (M12): tables, menus and minigames. They write exactly the project data the JSON views write;
    the JSON stays one click away on each tab. Uses h, S, api, commit, mod, ensureMod, dropModIfEmpty, base, family,
@@ -10,7 +9,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const hexKeys = o => Object.keys(o).sort((a, b) => parseInt(a, 16) - parseInt(b, 16));
 const charName = c => (c >= 12 && typeof charInfo === 'function' && S.roster ? charInfo(c).name : S.roster?.[c]?.name) || `character ${c}`;
-const charIds = () => Array.from({ length: 12 }, (_, c) => c).concat([12, 13].filter(c => typeof newSpec === 'function' && newSpec(c)));
+const charIds = () => Array.from({ length: 12 }, (_, c) => c).concat(NEWCH.filter(c => typeof newSpec === 'function' && newSpec(c)));
 
 async function edInfo() {
   if (!S.ed || S.ed.base !== base()) S.ed = await api('editor?base=' + encodeURIComponent(base()));
@@ -48,7 +47,7 @@ const TABLES = [['settings', 'Settings'], ['evolution', 'Evolution'], ['char_sta
   ['movement', 'Movement steps'], ['animation', 'Animation steps'], ['overlays', 'Overlay steps'], ['texts', 'Texts'], ['glyphs', 'Small graphics']];
 let tcheckT = null;
 function tableData(name, stock) { return mod('tables')?.params?.[name] || stock; }
-// characters 12-13 (added in Characters) have their settings, poses by state and moves by state in the roster
+// characters 12-15 (added in Characters) have their settings, poses by state and moves by state in the roster
 // module, not in the game's tables: the editors show them as rows like any other, and their edits go back there
 const NEW_ROW_TABLES = ['settings', 'char_state', 'behaviour'];
 const newIds = () => (typeof NEWCH !== 'undefined' ? NEWCH.filter(c => newSpec(c)) : []);
@@ -100,7 +99,7 @@ function putTable(name, data0, stock0, structural) {
   const [data, stock, mine] = splitNewRows(name, data0, stock0);
   commit(p => {
     const ros = p.modules.find(x => x.use === 'roster');
-    for (const [c, v] of Object.entries(mine)) { const sp = ros?.params?.characters?.[Number(c).toString(16).toUpperCase()]; if (sp) sp[name] = v; }
+    for (const [c, v] of Object.entries(mine)) { const sp = ros?.params?.[rosterKey(Number(c))]?.[Number(c).toString(16).toUpperCase()]; if (sp) sp[name] = v; }
     if (same(data, stock)) { const t = p.modules.find(x => x.use === 'tables'); if (t) { delete t.params[name]; dropModIfEmpty(p, 'tables', m => !Object.keys(m.params).length); } }
     else ensureMod(p, 'tables', {}).params[name] = clone(data);
   }, !structural);
@@ -108,8 +107,9 @@ function putTable(name, data0, stock0, structural) {
 }
 function checkTable(name, data) {
   clearTimeout(tcheckT);
-  tcheckT = setTimeout(async () => {
-    const r = await api('table/check', { base: base(), name, data });
+  const timer = tcheckT = setTimeout(async () => {
+    const r = await api('table/check', { base: base(), name, data, egg_modules: name==='evolution'?eggModules():undefined });
+    if(timer!==tcheckT)return;
     if (name === 'evolution') {
       const before = JSON.stringify(EVO_LAYOUT); EVO_LAYOUT = r.layout || null;
       setStatus(r.ok, r.ok ? (r.layout && !r.layout.fits ? 'Fits once the build gives the table more room (see above).' : r.changed ? `Fits: ${r.changed} word${r.changed > 1 ? 's' : ''} of the ROM change.` : 'Same as the original.') : 'Not yet: the rows marked ✗ say why.');
@@ -125,6 +125,7 @@ function tablesView() {
   const out = [h('div', { class: 'tools', style: 'justify-content:space-between' }, h('h2', { style: 'margin:0' }, 'Tables'), jsonSwitch('tables')),
     h('p', { class: 'lead' }, 'The game’s own data, decoded. Only what you change is written; a change that does not fit is refused with the room there is. A dot marks edited tables.'),
     h('div', { class: 'tools' }, TABLES.map(([n, t]) => h('button', { class: S.table === n ? 'on' : '', onclick: () => { S.table = n; render(); } }, t + (tm?.params?.[n] ? ' ●' : ''))))];
+  if (NEW_ROW_TABLES.includes(S.table) && newIds().some(variantSpec)) out.push(eggEditor(null));
   if (S.json?.tables) return out.concat(tablesJsonView());
   const box = h('div', {}, h('span', { class: 'spinner' }));
   const cached = S.ed && S.ed.base === base() && S.stockTables?.[base() + '/' + S.table];
@@ -184,6 +185,17 @@ function evolutionEditor(ed, data, stock) {
   const num = (v, on) => { const i = h('input', { type: 'number', min: 0, max: 15, value: v, style: 'width:60px' }); i.onchange = () => { const n = Number(i.value); if (n >= 0 && n <= 15) on(n); else i.value = v; }; return i; };
   const put = structural => { putTable('evolution', data, stock, structural); };
   const L = EVO_LAYOUT;
+  const routes=L?.routes||[];
+  const legacy=data.branches.find(b=>b.branch===5)?.entries;
+  const oldFriends=legacy?.length===6&&legacy.every((r,i)=>
+    r.character===[15,14,13,12,10,9][i]&&r.next_branch===15&&
+    r.min_care_mistakes===[4,3,2,1,0,0][i]&&r.min_discipline_mistakes===(i===4?6:0));
+  const upgrade=oldFriends?h('div',{class:'note',id:'legacy-friends'},
+    'Earlier four-character preset detected. Use care counts 3, 4, 5 and 6+ with at least 7 discipline mistakes. Only the four custom rules on branch 5 will change. ',
+    h('button',{id:'fix-friends',onclick:()=>{
+      for(const r of legacy.slice(0,4)){r.min_care_mistakes=r.character-9;r.min_discipline_mistakes=7}
+      put(true);
+    }},'Update four thresholds')):null;
   const probsOf = b => (L?.branches || []).find(x => x.branch === b)?.problems || [];
   const ruleProb = (b, k) => probsOf(b).filter(p => p.startsWith(`rule ${k + 1} `));
   const branchProb = b => probsOf(b).filter(p => !/^rule \d+ /.test(p));
@@ -199,14 +211,15 @@ function evolutionEditor(ed, data, stock) {
         h('a', { onclick: () => { if (S.mode === 'advanced') S.tab = 'secrets'; else S.step = 'secrets'; render(); } }, ' edit')))); };
   const rows = b => (b.entries || []).map((e, k) => {
     const rp = ruleProb(b.branch, k);
+    const issue=routes.find(x=>x.branch===b.branch&&(x.rule===k+1||x.rule==null));
     return h('tr', { class: rp.length ? 'bad' : '' },
-      h('td', { class: 'mark', title: rp.join(' ') || 'fine' }, rp.length ? '✗' : '✓'),
+      h('td', { class: 'mark', title: rp.join(' ') || issue?.message || 'No table conflict detected' }, rp.length ? '✗' : issue ? (issue.stock?'ⓘ':'⚠') : '✓'),
       h('td', {}, num(e.min_care_mistakes, v => { e.min_care_mistakes = v; put(true); })),
       h('td', {}, num(e.min_discipline_mistakes, v => { e.min_discipline_mistakes = v; put(true); })),
       h('td', {}, charSel(e.character, v => { e.character = v; put(true); })),
       h('td', {}, S.roster && (e.character < 12 || newSpec(e.character)) ? lcdCanvas(framesOf(e.character)[0], 2) : null),
       h('td', {}, brSel(e.next_branch, v => { e.next_branch = v; put(true); })),
-      h('td', { class: 'muted small' }, rp.length ? rp.map(x => x.replace(/^rule \d+ /, '')).join(' ') : `taken with ${ruleWhen(b.entries, k)}`),
+      h('td', { class: 'muted small' }, rp.length ? rp.map(x => x.replace(/^rule \d+ /, '')).join(' ') : issue?.message||`taken with ${ruleWhen(b.entries, k)}`),
       h('td', {}, h('button', { class: 'small', title: 'Up', onclick: () => { if (k) { [b.entries[k - 1], b.entries[k]] = [b.entries[k], b.entries[k - 1]]; put(true); } } }, '↑'),
         h('button', { class: 'small', title: 'Remove', onclick: () => { if (b.entries.length > 1) { b.entries.splice(k, 1); put(true); } else setStatus(false, 'a branch needs at least one rule'); } }, '✕')));
   });
@@ -219,7 +232,8 @@ function evolutionEditor(ed, data, stock) {
         h('li', {}, 'The same character can be on two branches (for example Tongaritchi 1 and Tongaritchi 2): it looks the same, but it evolves by different rules. The labels say how each is reached.'),
         h('li', {}, `Room: the game's own table holds 21 rules, and the original game uses all of them. More rules (or a new branch) still work: the build gives the table more room from the main code area, which is shown under Room in the sidebar. A branch can hold at most 6 rules (the game copies a branch into a small memory space to read it).`),
         h('li', {}, 'Secret characters are checked before the table, when their conditions hold; they are listed under the branch they take over (edit them in Secret characters).'))),
-    meter,
+    meter,routeWarnings(routes),upgrade,
+    h('p',{class:'muted'},'This check follows hatch branches, rule order and both lifetime counters. It does not simulate survival or secret events. ⓘ marks an inherited stock conflict.'),
     ...data.branches.map(b => h('div', { class: 'panel evo-branch' + (probsOf(b.branch).length ? ' bad' : ''), style: 'margin:10px 0', id: `evo-b${b.branch}` },
       h('div', { class: 'evo-head' }, h('b', {}, `Branch ${b.branch}: ${info[b.branch].label}`),
         h('span', { class: 'muted' }, ` · ${(b.entries || []).length} of 6 rules${info[b.branch].why ? ' · reached ' + info[b.branch].why : ''}`)),
@@ -532,11 +546,19 @@ function gameMenuSlot(P) {
   const gm = mod('game_menu'); const label = 'MG_' + P.name;
   const games = gm?.params?.games;
   const cur = games ? games.indexOf(label) : -1;
+  const limit = mod('p2_two_eggs') ? 4 : (mod('fish_stack') || (family()==='P1' && S.project.compact_games) ? 8 : 5);
   return h('span', {}, ' In the game menu: ', h('select', { onchange: e => commit(p => {
     const k = Number(e.target.value); const m = p.modules.find(x => x.use === 'game_menu') || (k >= 0 ? addModule(p, 'game_menu', {}) : null);
     if (!m) return; m.params.games = m.params.games || ['stock', 'stock', 'stock', 'stock'];
-    m.params.games = m.params.games.map(g => g === label ? 'stock' : g); if (k >= 0) m.params.games[k] = label;
-  }) }, h('option', { value: -1, selected: cur < 0 }, 'not in it'), [0, 1, 2, 3].map(k => h('option', { value: k, selected: cur === k }, `slot ${k + 1}` + (games && games[k] && games[k] !== label ? ` (now ${games[k]})` : '')))));
+    while (m.params.games.length <= k) m.params.games.push('stock');
+    const stock = family() === 'P1' ? 'GUESS' : 'HI-LO';
+    m.params.games = m.params.games.map((g,i) => {
+      if (i !== k && g !== label) return g;
+      if (m.params.names) m.params.names[i] = i === k ? (P.title || P.name).toUpperCase().slice(0,5) : stock;
+      return i === k ? label : 'stock';
+    });
+    if (m.params.names) m.params.names = m.params.games.map((g,i) => m.params.names[i] || stock);
+  }) }, h('option', { value: -1, selected: cur < 0 }, 'not in it'), Array.from({length:limit}, (_,k) => h('option', { value: k, selected: cur === k }, `slot ${k + 1}` + (games && games[k] && games[k] !== label ? ` (now ${games[k]})` : '')))));
 }
 function renameIn(P, f, kind) {                  // rename a variable / picture / routine wherever statements use it
   const ARG = { var: ['var', 'value', 'nvar', 'digit'], pic: ['pic', 'pics'], routine: ['routine'] }[kind];

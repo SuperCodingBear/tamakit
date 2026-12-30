@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Evolution tree: the whole tree on one page. The eggs to choose from (the eggs module: 2-4, each hatching its own
    baby), then for each egg every character it can grow into, with every way out of it in words: the evolution
@@ -15,7 +14,17 @@ function setEggs(fn) {
     let m = p.modules.find(x => x.use === 'eggs');
     const list = JSON.parse(JSON.stringify(m ? m.params.eggs : [{ baby: 1 }]));
     fn(list);
-    if (list.length < 2) { if (m) p.modules.splice(p.modules.indexOf(m), 1); return; }
+    if (list.length < 2) {
+      if (mod('roster')?.params?.egg_b_characters && !confirm('Removing the egg selector discards all egg B copies. Continue?')) return;
+      if (m) p.modules.splice(p.modules.indexOf(m), 1);
+      const roster = p.modules.find(x => x.use === 'roster');
+      if (roster?.params) {
+        delete roster.params.per_egg;
+        delete roster.params.egg_b_characters;
+        S.editEgg='A';
+      }
+      return;
+    }
     if (!m) {
       if (!p.modules.some(x => x.use === 'bank1_tables' || x.use === 'p2_two_eggs')) addModule(p, 'bank1_tables', {});
       m = addModule(p, 'eggs', { eggs: [] }); p.target = 'emulator16';
@@ -74,7 +83,8 @@ function waysOut(evo, design, c, nb, e, n) {
   (nb !== 15 && br[nb] || []).forEach((x, i, all) => {
     const always = !x.min_care_mistakes && !x.min_discipline_mistakes;
     const parts = []; if (x.min_care_mistakes) parts.push(`${x.min_care_mistakes} or more care mistakes`); if (x.min_discipline_mistakes) parts.push(`${x.min_discipline_mistakes} or more discipline mistakes`);
-    out.push({ kind: 'table', to: x.character, nb: x.next_branch, words: always ? (i === 0 ? 'always' : 'otherwise') : (i ? 'else, with ' : 'with ') + parts.join(' and ') });
+    const swap = mod('roster')?.params?.per_egg?.[EGG_L[e]]?.[hexId(x.character)];
+    out.push({ kind: 'table', to: swap ? parseInt(swap, 16) : x.character, nb: x.next_branch, words: always ? (i === 0 ? 'always' : 'otherwise') : (i ? 'else, with ' : 'with ') + parts.join(' and ') });
   });
   (design.secrets || []).forEach((s, i) => {
     const fits = (s.from || []).some(f => typeof f === 'object' ? f.character === c && f.branch === nb : f === c);
@@ -118,7 +128,7 @@ function treeNodes(evo, design, e, n, baby, nb0) {
 }
 
 function treeView() {
-  const eggs = eggList(), n = eggs.length; if (TREE.egg >= n) TREE.egg = 0;
+  const eggs = mod('two_eggs') || mod('p2_two_eggs') ? [{baby: 1}, {baby: 1}] : eggList(), n = eggs.length; if (TREE.egg >= n) TREE.egg = 0;
   const design = secDesign();
   const body = h('div', { id: 'tree-body' }, h('span', { class: 'spinner' }));
   chartData().then(data => {
@@ -136,12 +146,12 @@ function treeView() {
       n > 1 ? h('div', { class: 'tabs small', id: 'tree-egg-tabs' }, eggs.map((x, i) => h('a', { class: i === e ? 'on' : '', 'data-egg': i, onclick: () => { TREE.egg = i; render(); } }, x.name || `Egg ${EGG_L[i]}`))) : null,
       h('div', { class: 'tree', id: 'tree-list' }, rows.map(r => h('div', { class: 'tnode' + (r.again ? ' again' : ''), style: `margin-left:${r.depth * 28}px`, 'data-c': r.c },
         r.how ? h('span', { class: 'tway ' + r.how.kind, title: { secret: 'a secret (checked before the table)', path: 'a secret path (it sets the line, whatever the table says)', table: 'the evolution table' }[r.how.kind] }, { secret: '★ ', path: '◆ ', table: '→ ' }[r.how.kind], r.how.words) : h('span', { class: 'tway' }, `${eggs[e].name || 'The egg'} hatches`),
-        r.again ? h('b', { class: 'tname' }, nameOf(r.c)) : h('span', { class: 'tpic' }, lcdCanvas(framesOf(r.c)[(r.c < 12 ? charInfo(r.c).idle : 0) || 0] || framesOf(r.c)[0], 2), h('b', { class: 'tname' }, nameOf(r.c))),
+        r.again ? h('b', { class: 'tname' }, eggCharacterName(r.c,EGG_L[e])) : h('span', { class: 'tpic' }, lcdCanvas(eggFrames(r.c,EGG_L[e])[(r.c < 12 ? charInfo(r.c).idle : 0) || 0] || eggFrames(r.c,EGG_L[e])[0], 2), h('b', { class: 'tname' }, eggCharacterName(r.c,EGG_L[e]))),
         multi[r.c] > 1 && typeof r.nb === 'number' && r.nb !== 15 ? h('span', { class: 'muted' }, ` (branch ${r.nb})`) : null,
         r.again ? h('span', { class: 'muted' }, ' (as above)')
           : r.nb === 15 && !waysOut(evo, design, r.c, r.nb, e, n).length ? h('span', { class: 'muted' }, ' final')
           : null,
-        !r.again ? h('button', { class: 'small tree-add', title: `a secret that grows out of ${nameOf(r.c)}${n > 1 ? ', only from ' + (eggs[e].name || 'egg ' + EGG_L[e]) : ''}`, onclick: () => add(r.c, r.nb) }, '+ Add a way') : null,
+        !r.again ? h('button', { class: 'small tree-add', title: `a secret that grows out of ${eggCharacterName(r.c,EGG_L[e])}${n > 1 ? ', only from ' + (eggs[e].name || 'egg ' + EGG_L[e]) : ''}`, onclick: () => add(r.c, r.nb) }, '+ Add a way') : null,
         r.how?.kind === 'secret' ? h('button', { class: 'small', onclick: () => { SEC.draft = { i: r.how.i, s: draftOf(design.secrets[r.how.i]), step: 4 }; S.tab = 'secrets'; render(); document.getElementById('sec-draft')?.scrollIntoView({ block: 'start' }); } }, 'Edit') : null))),
       h('p', { class: 'muted' }, 'Ways are listed in the order the game tries them: secrets (★) and secret paths (◆, a set line of characters once the care held) come first, in the order of their modules (the first that holds takes the pet; reorder modules in the list on the left), then the evolution table, top to bottom. A way marked "as above" leads to a character already shown in this tree.'));
   }).catch(err => body.replaceChildren(h('p', { class: 'err' }, String(err.message || err))));

@@ -1,7 +1,6 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Emulator icon sets: the menu icons emulators draw beside the screen (food, lights, game, medicine, toilet, status,
-   discipline, attention ...), as pictures you load, edit and save as a sheet for your emulator. The kit ships none:
+   discipline, attention ...), as pictures you load, edit locally. The kit ships none:
    load your own sheet (one row of icons), as with ROMs. Kept in the project (key "icons": {"size": 16, "icons":
    [{"name", "rows"}]}); the live emulator in the app shows them instead of its symbols. */
 const ICN = { sel: 0 };
@@ -25,7 +24,6 @@ function iconsPanel() {
     h('p', { class: 'muted' }, 'The menu icons emulators show beside the screen. Load your own icon sheet (one row of icons), change them to match your menus, and save the sheet for your emulator. The app\'s live screen uses them too.'),
     h('div', { class: 'tools' }, h('label', { class: 'button' }, 'Load an icon sheet … ', file),
       h('button', { onclick: () => { const size = 16; commit(p => { p.icons = { size, icons: ICON_NAMES.slice(0, 8).map(nm => ({ name: nm, rows: Array.from({ length: size }, () => '.'.repeat(size)) })) }; }); } }, 'Start from blank icons'),
-      set ? h('button', { id: 'icn-save', onclick: () => iconsExport(set) }, '⤓ Save the sheet (.png)') : null,
       set ? h('button', { onclick: () => { if (confirm('Remove the icon set from this project?')) commit(p => { delete p.icons; }); } }, 'Remove') : null)];
   if (!set) return out;
   ICN.sel = Math.min(ICN.sel, set.icons.length - 1);
@@ -45,10 +43,6 @@ function iconsCanvas(set, scale = 4) {      // the sheet: one row, black dots on
   set.icons.forEach((ic, k) => ic.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') g.fillRect((k * s + x) * scale, y * scale, scale, scale); })));
   return c;
 }
-function iconsExport(set) {
-  iconsCanvas(set).toBlob(b => { const a = h('a', { href: URL.createObjectURL(b), download: (S.name || 'icons') + '_icons.png' }); document.body.append(a); a.click(); a.remove(); });
-}
-// the live emulator: the project's icons in place of the symbols (the toy's 8 icons, in order)
 function liveIcon(i) {
   const set = iconSet(); const ic = set?.icons?.[i];
   return ic ? lcdCanvas(ic.rows, Math.max(1, Math.round(28 / set.size))) : (faIcon(i) || ICONS[i]);   // a project's own set, else Font Awesome's outlines (faicons.js)

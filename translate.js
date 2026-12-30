@@ -1,10 +1,8 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Translate: the text screens of the ROM (found in the emulator: tamakit/textscreens.py), each drawn from the 8 x 8
    tiles its words are made of, with your changes.
    - Click dots on the screen to redraw a tile (a tile used elsewhere changes there too: the tile row says where).
-   - Drop or paste a picture: 8 x 8 = the selected cell's tile, 32 x 16 = this screen, or the text sheet (every screen,
-     as "Download the text sheet" writes it) = all of them at once.
+   - Drop or paste a picture: 8 x 8 = the selected cell's tile, 32 x 16 = this screen, or a text sheet (every screen) = all of them at once.
    - Screens drawn from a text string (Food, Lights, the game screen, a status page) let a cell point at another
      tile: a fresh one (a blank tile the game never draws, checked in the emulator), the blank tile, or any tile.
      That is how a word gets more letters than it had: blank cells take fresh tiles.
@@ -102,15 +100,6 @@ function trReport(r) {
 }
 const trNewReport = () => ({ fresh: [], noFresh: 0, clash: new Set() });
 function trSheetSize(n) { const cols = Math.min(TR_COLS, n), rows = Math.ceil(n / cols); return [cols * (32 + TR_GAP) - TR_GAP, rows * (16 + TR_GAP) - TR_GAP, cols]; }
-function trDownloadSheet() {
-  const sc = TR.data[base()].screens, G = trGlyphs(), X = trTexts(), [w, hh, cols] = trSheetSize(sc.length);
-  const c = document.createElement('canvas'); c.width = w * TR_SCALE; c.height = hh * TR_SCALE; const g = c.getContext('2d');
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000000';
-  sc.forEach((s, i) => { const ox = (i % cols) * (32 + TR_GAP), oy = Math.floor(i / cols) * (16 + TR_GAP);
-    trAssemble(s, G, X).forEach((r, y) => { for (let x = 0; x < 32; x++) if (r[x] === '#') g.fillRect((ox + x) * TR_SCALE, (oy + y) * TR_SCALE, TR_SCALE, TR_SCALE); }); });
-  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${base().replace(/[^A-Za-z0-9 ._-]/g, '')} text sheet.png`;
-    document.body.append(a); window.__trSheet = a.download; a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); });
-}
 function trApplySheet(rows) {
   const sc = TR.data[base()].screens, G = trGlyphs(), X = trTexts(), [, , cols] = trSheetSize(sc.length), r = trNewReport();
   sc.forEach((s, i) => { const ox = (i % cols) * (32 + TR_GAP), oy = Math.floor(i / cols) * (16 + TR_GAP);
@@ -199,7 +188,6 @@ function translateView() {
     h('div', { class: 'secpanel', id: 'tr-editor' }, h('h3', {}, s.name, s.string ? h('span', { class: 'muted small' }, '  · its cells can point at any tile') : null), big, tiles, cellPanel,
       h('div', { class: 'tools' },
         h('button', { onclick: resetScreen }, 'This screen back to the original'),
-        h('button', { id: 'tr-sheet', onclick: trDownloadSheet }, 'Download the text sheet'),
         h('span', { class: 'muted' }, 'Edit the sheet in any paint program, keeping its size, and drop it back here.'))),
     h('p', { class: 'muted' }, 'Only the screens the emulator reached are listed. Cells are where the game puts its tiles: a word can use every cell of its screen, not more.')];
 }

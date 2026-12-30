@@ -1,9 +1,8 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Play the built ROM live: the server runs TamaTool's tamalib in real time (build/emu/tamalive); this page shows its
    screen and menu icons, sends the three buttons (mouse, touch, keys A/S/D or the arrow keys), plays the buzzer and
-   shows the pet's numbers from RAM. One game at a time; it stops when you leave this page or press Stop. Save pet /
-   Load pet keep a running pet in a .tkpet file (the whole machine) and put it back, into the same build only. */
+   shows the pet's numbers from RAM. One game at a time; it stops when you leave this page or press Stop. Save pet privately /
+   Load pet keep a running pet in private workspace storage and put it back, into the same build only. */
 const LIVE = { sid: null, v: 0, e: 0, mask: 0, audio: null, osc: null, gain: null, freq: 0, on: false, sound: true, ram: null, lost: 0 };
 const ICONS = ['🍙', '💡', '🎮', '💊', '🚽', '📊', '📣', '❗'];   // the toy's eight menu icons, left to right, top row then bottom
 
@@ -15,16 +14,18 @@ function livePanel() {
   return h('div', { class: 'secpanel', id: 'live-panel' },
     h('h3', {}, 'Play it live'),
     h('p', { class: 'muted' }, 'The new ROM runs here in real time, in the same emulator core as TamaTool. Buttons: A, B, C below, or the keys A S D (or ← ↓ →). Your pet lives while this page is open.'),
-    playing ? h('div', { class: 'liveframe' }, icons(0), (() => { const c = lcdCanvas('.'.repeat(512), 10); c.id = 'live-lcd'; return c; })(), icons(1)) : null,
+    playing ? h('div', { class: 'liveframe' }, icons(0), (() => { const c = lcdCanvas('.'.repeat(512), 10); c.id = 'live-lcd'; if (S.pets && PETS.survey?.id?.startsWith('DIGI-')) c.style.transform = 'rotate(180deg)'; return c; })(), icons(1)) : null,
     playing ? h('div', { class: 'tools livekeys' }, btn('A', 1), btn('B', 2), btn('C', 4)) : null,
     playing && !S.pets ? h('div', { class: 'muted', id: 'live-status' }, '…') : null,
     h('div', { class: 'tools' },
+      !playing && !S.pets && S.build?.five ? h('button', {id:'five-play', class:'primary', onclick:()=>liveStart(true)}, 'Start at arcade menu') : null,
+      !playing && S.pets && PETS.build?.power_arcade ? h('button', {id:'play-arcade', onclick:()=>liveStart(true)}, 'Play arcade') : null,
       playing ? null : h('button', { class: 'primary', id: 'live-play', onclick: liveStart }, 'Play'),
       playing ? h('select', { id: 'live-speed', onchange: e => api('play/speed', { sid: LIVE.sid, speed: Number(e.target.value) }).catch(() => {}) },
         [['1', 'real time'], ['2', '2 ×'], ['10', '10 ×'], ['60', '1 minute a second'], ['0', 'as fast as it goes']].map(([v, t]) => h('option', { value: v }, t))) : null,
       playing ? h('label', {}, h('input', { type: 'checkbox', checked: LIVE.sound, onchange: e => { LIVE.sound = e.target.checked; liveTone(); } }), ' sound') : null,
-      playing ? h('button', { id: 'live-save', title: 'download the pet as it is now, to load again later (into this same build)', onclick: liveSave }, 'Save pet') : null,
-      playing ? h('button', { id: 'live-load', title: 'load a saved pet into this game (saved from this same build)', onclick: () => document.getElementById('live-load-file').click() }, 'Load pet') : null,
+      playing ? h('button', { id: 'live-save', title: 'Private machine state. Save the pet as it is now, to load again later (into this same build)', onclick: liveSave }, 'Save pet locally') : null,
+      playing ? h('button', { id: 'live-load', title: 'load a saved pet into this game (saved from this same build)', onclick: liveChoose }, 'Load pet') : null,
       playing ? h('input', { type: 'file', id: 'live-load-file', accept: '.tkpet,application/json', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(liveLoad); } }) : null,
       playing ? h('button', { id: 'live-stop', onclick: liveStop }, 'Stop') : null),
     playing && !S.pets ? debugPanel() : null);
@@ -119,22 +120,35 @@ function careAction(kind) {
   for (const k of [`${counted}_this`, `${counted}_life`, `pf_${counted}_this`, `pf_${counted}_life`]) if (V[k]) { const top = 16 ** V[k].length - 1; out.push(...numPokes(V[k], Math.min(top, ramNum(V[k]) + 1))); }
   poke(out, { meal: 'Fed a meal', snack: 'Had a snack', game: 'Won a game' }[kind] + `: weight ${nw}` + (V[`${counted}_this`] ? `, ${counted} this stage ${Math.min(255, ramNum(V[counted + '_this']) + 1)}` : '') + '.');
 }
-async function liveStart() {
-  try { const r = await api('play/start', { job: S.buildJob }); LIVE.sid = r.sid; LIVE.v = 0; LIVE.e = 0; LIVE.mask = 0; LIVE.lost = 0; }
+async function liveStart(arcade = false) {
+  try { const r = await api('play/start', { job: S.buildJob, arcade: arcade === true }); LIVE.sid = r.sid; LIVE.v = 0; LIVE.e = 0; LIVE.mask = 0; LIVE.lost = 0; }
   catch (e) { toast(e.message, 6000); return; }
   try { LIVE.audio = LIVE.audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { LIVE.audio = null; }
   render(); liveLoop();
 }
-// a running pet saved to a file (the whole machine: registers, timers, memory) and loaded back, into the same build only
-async function liveSave() {
-  try {
-    const { pet } = await api('play/save', { sid: LIVE.sid }); LIVE.lastSave = pet;
-    const who = !S.pets && pet.character != null && S.roster?.[pet.character] ? S.roster[pet.character].name : 'pet';
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(pet)], { type: 'application/json' }));
-    a.download = `${((S.pets ? PETS.survey?.id : S.project?.name) || 'TamaKit').replace(/[^A-Za-z0-9 ._-]/g, '').trim()} ${who.replace(/[^A-Za-z0-9 ._-]/g, '')} ${Math.round((pet.pet_time || 0) / 60)} min.tkpet`;
-    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    toast(`Saved: ${who}, ${Math.round((pet.pet_time || 0) / 60)} minutes of pet time.`);
-  } catch (e) { toast(e.message, 6000); }
+// Machine state may contain live pixels, tables and other private data.
+async function liveSave(){
+  try{
+    const job=S.buildJob;
+    const {pet}=await api('play/save',{sid:LIVE.sid});
+    await api('local-pets',{op:'save',job,pet});
+    toast('Saved here. Use Load pet in this build to resume.');
+  }catch(e){toast(e.message,7000)}
+}
+async function liveChoose(){
+  try{
+    const job=S.buildJob;
+    const {items}=await api('local-pets',{op:'list',job});
+    const choose=h('select',{id:'local-snapshot'},items.map((x,i)=>h('option',{value:x.id},x.saved.replace('T',' ')+(i===0?' · newest':''))));
+    const buttons=[['Cancel','cancel'],['Open older .tkpet file','import']];
+    if(items.length)buttons.push(['Resume','resume','primary']);
+    const action=await dialog(h('div',{},h('h3',{},'Private saves for this build'),
+      items.length?choose:h('p',{},'No local saves yet.'),h('p',{},'These snapshots stay in this workspace.')),buttons);
+    if(action==='import')return document.getElementById('live-load-file').click();
+    if(action!=='resume')return;
+    const {pet}=await api('local-pets',{op:'load',job,id:choose.value});
+    await liveLoad(JSON.stringify(pet));
+  }catch(e){toast(e.message,7000)}
 }
 async function liveLoad(text) {
   try { const pet = JSON.parse(text); await api('play/load', { sid: LIVE.sid, pet }); toast('Pet loaded: it carries on from where it was saved.'); }
@@ -151,6 +165,7 @@ async function liveLoop() {
     if (!document.getElementById('live-lcd')) { if (++LIVE.lost > 8) { liveStop(); return; } await new Promise(r => setTimeout(r, 250)); continue; }
     LIVE.lost = 0;
     let r; try { r = await api(`play/poll?sid=${sid}&v=${LIVE.v}&e=${LIVE.e}`); } catch (e) { if (LIVE.sid === sid) { toast(e.message); LIVE.sid = null; render(); } return; }
+    if (LIVE.sid !== sid) return; // A final poll from a stopped session can arrive after the next launch.
     LIVE.v = r.v; LIVE.e = r.e;
     const c = document.getElementById('live-lcd'); if (c) paintLcd(c, r.frame, 10);
     for (let i = 0; i < 8; i++) { const el = document.getElementById('live-icon' + i); if (el) el.classList.toggle('on', r.icons[i] === '1'); }

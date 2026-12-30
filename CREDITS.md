@@ -13,7 +13,4 @@ If you share a changed version, it must stay under the same licence, with its so
   draws when a pet has no icon set of its own, in `tamakit/gui/static/faicons.js`, under CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/). Only the icon outlines are used; no font files.
 
-## Not included
 
-TamaKit contains no ROM, code, graphics or sound from Bandai, and no fan translation. You need your own dumps of
-the original toys. Tamagotchi is a trademark of Bandai; TamaKit is not made, approved or supported by Bandai.

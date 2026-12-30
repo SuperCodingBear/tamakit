@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Paste or drop a picture into whatever graphic editor is on screen. Each editor registers what it takes while it
    renders (gfxTarget({sizes: [{w, h, label, apply(rows)}], sheet(frames)})); render() clears it first. A picture is

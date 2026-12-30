@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Scenes: screens designed in layers (tamakit/scenes.py, docs/SCENES.md). The screen is drawn as the emulator shows
    it (the 32 x 16 dots and the eight menu icons). Layers are listed top first; drag one on the screen to move it, the

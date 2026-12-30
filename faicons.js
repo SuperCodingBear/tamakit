@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* The eight menu icons beside the live screen (food, lights, game, medicine, toilet, status, discipline, attention):
    Font Awesome Free 6.7.2 solid icons (utensils, lightbulb, gamepad, syringe, toilet, chart-simple, bullhorn,

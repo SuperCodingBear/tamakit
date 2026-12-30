@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Screen mockups for the movement, animation and overlay tables, and for moves by state: the pet (and the small
    graphics drawn beside it) stepped through the scripts on a 32 x 16 screen, from the tables as the project has them.

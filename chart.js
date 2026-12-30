@@ -1,7 +1,6 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Growth chart: drawn from the project's own evolution table (any design: loops, a secret path through the baby,
-   new characters 12-13, one secret per egg), with each character's everyday picture, its name and the condition
+   new characters 12-15, one secret per egg), with each character's everyday picture, its name and the condition
    that leads to it. Secret characters can show "?" and hide their conditions; the chart exports as a PNG.
    One canvas renderer serves the page and the export, so what you share is what you see.
    Settings live in the project file under "chart" (the compiler ignores it): {"secret": [ids], "hide": bool, "hide_names": bool}. */
@@ -21,7 +20,7 @@ function deathNow(b) {
 async function chartData() {
   const p = S.project, b = base();
   if (CHART.stockEvoBase !== b) { CHART.stockEvo = await api('table?base=' + encodeURIComponent(b) + '&name=evolution'); CHART.stockEvoBase = b; }
-  const eggB = p.inputs.egg_b && p.modules.some(m => m.use === 'two_eggs' || m.use === 'p2_two_eggs') ? p.inputs.egg_b : null;
+  const eggB = p.inputs.egg_b && p.modules.some(m => m.use === 'two_eggs' || m.use === 'p2_two_eggs') ? p.inputs.egg_b : (mod('eggs') && (mod('roster')?.params?.per_egg?.B || mod('roster')?.params?.egg_b_characters) ? b : null);
   if (eggB && CHART.eggBBase !== eggB) { CHART.eggB = (await api('roster?base=' + encodeURIComponent(eggB))).characters; CHART.eggBBase = eggB; }
   const death = { A: deathNow(b) }; if (eggB) death.B = deathNow(eggB);
   return { evo: mod('tables')?.params?.evolution || CHART.stockEvo, eggB: eggB ? CHART.eggB : null, eggBName: eggB, death };
@@ -141,7 +140,7 @@ function gcDraw(canvas, d, opt) {
   for (const n of g.nodes) {
     const x = X(n), y = Y(n), hidden = secretOf(n) && d.hide, bh = BH(n);
     c.fillStyle = pal.box; c.strokeStyle = pal.line; c.lineWidth = 2; c.fillRect(x, y, BW, bh); c.strokeRect(x, y, BW, bh);
-    const two = d.eggB && (n.cB !== n.c || JSON.stringify(d.pictureB(n.cB)) !== JSON.stringify(d.picture(n.c)));
+    const two = d.eggB && (n.cB !== n.c || d.name(n.c) !== d.nameB(n.cB) || JSON.stringify(d.pictureB(n.cB)) !== JSON.stringify(d.picture(n.c)));
     pic(d.picture(n.c), x + 6, y + 6, hidden);
     if (two) pic(d.pictureB(n.cB), x + 6 + 16 * PX + 4, y + 6, hidden);
     const tx = x + 10 + (two ? 2 : 1) * (16 * PX + 4) - 4;
@@ -188,10 +187,10 @@ function chartModel(data) {
     graph, secrets, hide: !!st.hide, death: data.death, hasPaths: paths.length > 0, hideNames: !!st.hide_names, eggB: data.eggB,
     anySecretHidden: !!st.hide && secrets.length > 0,
     title: `${S.project.name || 'Untitled'}: growth chart`,
-    name: c => charName(c).replace(/ \(secret\)$/, ''),
-    nameB: c => (c >= 12 || !data.eggB ? charName(c) : data.eggB[c].name).replace(/ \(secret\)$/, ''),
-    picture: c => pick(framesOf(c), c),
-    pictureB: c => (c >= 12 || !data.eggB) ? pick(framesOf(c), c) : pick(data.eggB[c].frames, c),
+    name: c => eggCharacterName(c,'A').replace(/ \(secret\)$/, ''),
+    nameB: c => (c >= 12 || !data.eggB ? eggCharacterName(c,'B') : data.eggB[c].name).replace(/ \(secret\)$/, ''),
+    picture: c => pick(eggFrames(c,'A'), c),
+    pictureB: c => (c >= 12 || !data.eggB) ? pick(eggFrames(c,'B'), c) : pick(data.eggB[c].frames, c),
   };
 }
 
@@ -207,7 +206,6 @@ function chartView(beginner) {
         h('label', {}, h('input', { type: 'checkbox', id: 'chart-hide', checked: !!st.hide, onchange: e => { setChart(c_ => { if (e.target.checked) c_.hide = true; else delete c_.hide; }); render(); } }), ' hide secrets (picture ?, conditions ???)'),
         h('label', {}, h('input', { type: 'checkbox', id: 'chart-hide-names', checked: !!st.hide_names, onchange: e => { setChart(c_ => { if (e.target.checked) c_.hide_names = true; else delete c_.hide_names; }); render(); } }), ' and their names'),
         h('span', { class: 'sep' }),
-        h('button', { id: 'chart-png', onclick: () => exportChart(m) }, 'Save as PNG'),
         h('button', { id: 'chart-line', title: 'every branch leads down one line: baby, child, a teen, an adult; then change the entries one at a time in Tables → Evolution',
           onclick: () => { if (!confirm('Start the tree from a single line? The evolution table is rewritten (Undo brings it back).')) return; singleLine(data.evo); } }, 'Start from a single line')),
       h('div', { class: 'tools', id: 'chart-secrets' }, h('span', { class: 'muted' }, 'Secrets: '),
@@ -221,17 +219,6 @@ function chartView(beginner) {
     beginner ? h('div', { class: 'tools', style: 'margin-top:20px' }, h('button', { onclick: () => { S.step = 'character'; render(); } }, '← Characters')) : null];
 }
 
-function exportChart(m) {
-  const c = document.createElement('canvas'); gcDraw(c, m, { forExport: true });
-  c.toBlob(b => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b);
-    a.download = ((S.project.name || 'Tamagotchi') + ' growth chart').replace(/[^A-Za-z0-9 ._-]/g, '').trim() + '.png';
-    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  }, 'image/png');
-}
-
-// a tree to build from scratch: the table keeps its shape (7 branches, the same entries), every entry leads down one
-// line (egg -> baby -> child 2 -> teen 3 -> adult 5); the designer then branches it one entry at a time
 function singleLine(evo) {
   const line = { 0: [2, 1], 1: [3, 2] };
   const ev = JSON.parse(JSON.stringify(evo));

@@ -1,10 +1,9 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 // Jingle tracker: an 8-bit-tracker style editor for one jingle.
 // The buzzer has 8 pitches (C8 ... D6) and the sequencer counts in ticks of 27.34 ms. The grid shows one column per
 // tick, a beat line every 4 ticks and a bar line every 16, so time is easy to keep. Pick a note length, then click
 // the grid (or press a key on the keyboard) to put in a whole note of that length. The text line underneath is the
 // same jingle as text (NOTE:ticks, - rest, | where a repeat starts again) for copying or exact edits.
-// Volume only sets how loud the preview and the .wav are: the stock sound driver has no volume of its own.
+// Volume only sets how loud the preview is: the stock sound driver has no volume of its own.
 const TK = { names: ['C8', 'G#7', 'F7', 'D7', 'C7', 'G#6', 'F6', 'D6'], keys: 'asdfghjk', lens: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32], cw: 14, rh: 16 };
 TK.state = TK.state || { len: 4, vol: 0.5, loop: false };
 
@@ -65,18 +64,6 @@ function tkPlay(notes, loopAt, ui) {
   };
   step();
 }
-function tkWav(notes, loopAt, name) {           // a square wave like the buzzer, 16-bit mono, at the volume chosen
-  const rate = 22050, tick = TK.tick, vol = 0.6 * TK.state.vol; const seq = notes.concat(TK.state.loop ? [].concat(...Array(3).fill(notes.slice(loopAt))) : []);
-  const n = Math.round(seq.reduce((a, [, k]) => a + k, 0) * tick * rate) + Math.round(0.15 * rate);
-  const buf = new ArrayBuffer(44 + 2 * n), v = new DataView(buf); const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-  str(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, 2 * n, true);
-  let i = 0;
-  for (const [p, k] of seq) { const m = Math.round(k * tick * rate); for (let j = 0; j < m; j++, i++) v.setInt16(44 + 2 * i, p === null ? 0 : ((j * TK.freq[p] / rate) % 1 < 0.5 ? 1 : -1) * vol * 32767, true); }
-  const a = h('a', { href: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), download: (name || 'jingle') + '.wav' }); document.body.append(a); a.click(); a.remove();
-}
-
-// the editor for one jingle. save(text) stores it in the project.
 function trackerRow(name, text, si, save, extra) {
   TK.tick = si.tick; TK.freq = si.freq;
   let J; try { J = tkParse(text); } catch (e) { J = { notes: [], loopAt: 0, error: e.message }; }
@@ -130,7 +117,6 @@ function trackerRow(name, text, si, save, extra) {
   const transport = h('div', { class: 'tools' }, playB, h('button', { class: 'small', onclick: () => tkStop() }, '■ Stop'),
     h('label', { title: 'play the part from the | mark again and again (as the game does for calls, evolving and hatching)' }, h('input', { type: 'checkbox', checked: TK.state.loop, onchange: e => { TK.state.loop = e.target.checked; } }), ' ⟳ Repeat'),
     h('label', {}, ' Volume ', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: TK.state.vol, oninput: e => { TK.state.vol = Number(e.target.value); } })),
-    h('button', { class: 'small', title: 'Save the jingle as a sound file (square wave, like the buzzer)', onclick: () => tkWav(notesNow(), loopAt, name) }, '⤓ .wav'),
     h('button', { class: 'small', onclick: () => { if (!cells.length) return; if (!confirm(`Clear every note of ${name}?`)) return; cells = []; cursor = 0; loopAt = 0; txt.value = ''; draw(); } }, 'Clear'),
     h('button', { class: 'small', title: 'Remove the last note (Backspace)', onclick: () => { const ns = notesNow(); ns.pop(); cells = tkCells(ns); cursor = cells.length; commitNow(); } }, '⌫'));
   txt.onchange = () => { try { const j = tkParse(txt.value); cells = tkCells(j.notes); loopAt = j.loopAt; cursor = cells.length; J.error = null; save(txt.value); draw(); } catch (e) { info.textContent = e.message; info.className = 'err'; } };

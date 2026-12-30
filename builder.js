@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Game builder (tamakit/game_builder.py): a game from pieces and their roles. Two shapes: a runner (pieces come from
    the right; B jumps; jump over it, catch it, grab it in the air, dodge it) or fall (pieces fall down three lanes; A and
@@ -84,4 +83,56 @@ function gbTimeline(sp, re) {
       h('span', { class: 'muted' }, fixed ? ' — drag a piece onto a round (or click a round to change it)' : ' — each round picks a piece at random; drag a piece onto a round to set the order')),
     h('div', { class: 'tools' }, 'Pieces: ', sp.pieces.map((_, k) => chip(k))),
     h('div', { class: 'gbslots' }, Array.from({ length: gbN(sp) }, (_, i) => slot(i))));
+}
+
+// Compact examples use the minigame language directly. Embed the program in
+// the project so it stays editable even when moved to a different computer.
+async function installCompact(name, rules=null, checkFit=false) {
+  const project = S.project;
+  try {
+    const ids = name === 'arcade' ? ['reels','twenty'] : [name];
+    const loaded = Array.isArray(name) ? name.map(program=>({program})) : typeof name==='object' ? [{program:name}] : await Promise.all(ids.map(id=>api('gamefile?path=' + encodeURIComponent('games/pack/' + id + '.json'))));
+    if (S.project !== project || S.pets) return;
+    const gm = mod('game_menu');
+    if (gm && !gm.params?.games) return toast('Choose explicit game menu entries in Advanced before adding this game.', 6000);
+    const pending = loaded.map(r=>r.program).filter(g=>!gm?.params.games.includes('MG_'+g.name));
+    const field=rules?.format==="tamakit-scene/1"?"scene":"graphics";
+    if (rules && !project[field] && pending.length !== loaded.length) return toast('A game with this name is already installed.');
+    if (!pending.length && !rules) return toast('Already installed.');
+    const limit = mod('p2_two_eggs') ? 4 : (mod('fish_stack') || (family()==='P1' && S.project.compact_games) ? 8 : 5);
+    if ((gm?.params.games.length ?? 1)+pending.length>limit) return toast(`The game menu holds ${limit} entries. Free a slot in Advanced first.`, 6000);
+    const place = p => {
+      p.target = 'emulator16';
+      ensureMod(p, 'overlay_repack', {});
+      if (!mod('bank1_tables') && !mod('p2_two_eggs')) addModule(p, 'bank1_tables', {});
+      ensureMod(p, 'overlays_bank1', {});
+      const menu = addModule(p, 'game_menu', { games: ['stock'], names: [family() === 'P2' ? 'GAME' : 'GUESS'] });
+      if (rules) {
+        p[field]=rules;
+        for (const {program} of loaded) {
+          const idx=menu.params.games.indexOf('MG_'+program.name);
+          if(idx<0) continue;
+          const m=p.modules.find(x=>x.use==='minigame' && x.params.program.name===program.name);
+          if(m) m.params.program=program;
+          if(menu.params.names?.length) menu.params.names[idx]=program.title;
+        }
+      }
+      for (const program of pending) {
+        menu.params.games.push('MG_' + program.name);
+        if (menu.params.names?.length) menu.params.names.push(program.title);
+        addModule(p, 'minigame', { program }, true);
+      }
+    };
+    if(checkFit){
+      const candidate=formCopy(project);
+      place(candidate);
+      candidate.compact_games=true;
+      const room=await api('room',{project:candidate});
+      if(!room.ok)throw Error(room.problem?.title || 'This combination does not fit. Free space first.');
+      if(project!==S.project)return;
+      commit(p=>Object.assign(p,candidate));
+    }else commit(place);
+    toast(rules ? 'Graphical arcade ready. Build to play.' : pending.map(g=>g.title).join(' + ') + ' added. Build to play it.');
+    return true;
+  } catch (e) { if(checkFit)throw e;toast(e.message, 6000); }
 }

@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 // TamaKit in the browser: the app page asks /api/... as it does on the desktop; this service worker answers those
 // requests (downloads included) by asking the page's bridge (bridge.js), which runs the kit. Everything else is the
 // site's own files, fetched as usual.

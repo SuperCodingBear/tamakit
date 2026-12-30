@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* TamaKit in the browser (docs/WEB.md): this page is the desktop app's own page. bridge.js starts the kit (Python in
    worker.js) and the service worker (sw.js), then loads the app's scripts; the service worker hands every /api/...
@@ -7,7 +6,7 @@
 (function () {
   const APP = document.currentScript.dataset.app.split(',');
   const over = document.createElement('div'); over.id = 'web-boot';
-  over.innerHTML = '<div><b>TamaKit</b><p>Starting TamaKit in your browser … (about 7 MB the first time, then a couple of seconds)</p><p class="err"></p></div>';
+  over.innerHTML = '<div role="status"><img src="icon.svg" height="56" width="56" alt=""><h2>TamaKit Studio</h2><p class="muted">Opening your local workspace…</p><p class="err"></p></div>';
   over.style.cssText = 'position:fixed;inset:0;display:grid;place-items:center;background:var(--bg,#f6f5f1);z-index:9999;font:15px system-ui;text-align:center';
   document.addEventListener('DOMContentLoaded', () => document.body.append(over));
   const fail = m => { const p = over.querySelector('.err'); if (p) p.textContent = m; };
@@ -87,6 +86,11 @@
       u8(ex.live_rom(r.body.length), r.body.length).set(r.body);
       if (!ex.live_init(r.body.length)) throw new Error('this ROM could not be started');
       Object.assign(LV, { sid: Math.random().toString(16).slice(2, 14), v: 0, ev: [], e0: 0, frame: '', icons: '', ram: null, speed: 1, paused: false, last: performance.now(), lastRam: 0, freq: -1, buzz: -1 });
+      if (B.arcade === true) {
+        ex.live_buttons(1);
+        ex.live_run(16384); // Half a second with A held, even on a throttled tab.
+        ex.live_buttons(0);
+      }
       LV.timer = setInterval(tick, 1000 / 60); return { sid: LV.sid };
     }
     if (path === 'play/stop') { if (!B.sid || B.sid === LV.sid) stopLive(); return { ok: true }; }
@@ -135,14 +139,7 @@
       if (!('serviceWorker' in navigator)) throw new Error('this browser cannot run TamaKit (no service workers)');
       await navigator.serviceWorker.register('sw.js');
       if (!navigator.serviceWorker.controller) await new Promise(res => navigator.serviceWorker.addEventListener('controllerchange', res, { once: true }));
-      if (/[?&]seed=1\b/.test(location.search)) fetch('api/__ready').then(r => r.text()).catch(() => {});   // tests: a request open until the app is ready, so "page loaded" means ready
       window.__webStart = await ask({ op: 'init' });
-      if (/[?&]seed=1\b/.test(location.search)) {        // tests only: the test server's testroms/ (a real site has none)
-        const list = await fetch('testroms/list.json').then(r => r.ok ? r.json() : []).catch(() => []);
-        const add = [];
-        for (const name of list) { const b = new Uint8Array(await (await fetch('testroms/' + encodeURIComponent(name))).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); add.push({ name, b64: btoa(t) }); }
-        if (add.length) await route('POST', 'webroms', '', JSON.stringify({ add }));
-      }
       for (const src of APP) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error('could not load ' + src)); document.body.append(s); });
       over.remove(); window.__webReady = true; setTimeout(appReady, 300);
     } catch (err) { fail('TamaKit could not start: ' + (err.message || err)); }

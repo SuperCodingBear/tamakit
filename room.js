@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Room before you build: after every change the server does a dry build (about 0.1 s, no emulator) and says how much
    room each part of the ROM has left, who uses it, the evolution table's room, and for each character whether
@@ -8,12 +7,14 @@ const ROOM = { rep: null, t: null, busy: false, open: false, seq: 0 };
 
 function scheduleRoom() {
   clearTimeout(ROOM.t);
-  if (!S.project || !base()) { ROOM.rep = null; return; }
+  const my = ++ROOM.seq;
+  ROOM.busy = true;
+  if (!S.project || !base()) { ROOM.busy=false; ROOM.rep = null; return; }
   ROOM.t = setTimeout(async () => {
-    const my = ++ROOM.seq; ROOM.busy = true; paintRoom();
+    paintRoom();
     try { const r = await api('room', { project: S.project }); if (my === ROOM.seq) ROOM.rep = r; }
     catch (e) { if (my === ROOM.seq) ROOM.rep = { ok: false, problem: { title: 'Could not check the room', what: e.message, todo: [] }, areas: [], characters: [] }; }
-    if (my === ROOM.seq) { ROOM.busy = false; paintRoom(); document.querySelectorAll('[data-charbadge]').forEach(el => el.replaceWith(charBadge(Number(el.dataset.charbadge)))); }
+    if (my === ROOM.seq) { ROOM.busy = false; paintRoom(); refreshArt(); document.querySelectorAll('[data-charbadge]').forEach(el => el.replaceWith(charBadge(Number(el.dataset.charbadge)))); }
   }, 350);
 }
 
@@ -29,8 +30,8 @@ function roomPanel() {
   const head = ROOM.busy && !r ? h('div', { class: 'muted' }, 'Checking the room …')
     : !r ? null
     : r.ok ? h('div', { class: 'room-ok', id: 'room-status' }, '✓ Ready to build', ROOM.busy ? h('span', { class: 'muted' }, ' · checking …') : null)
-    : h('div', { class: 'room-bad', id: 'room-status', title: r.problem?.what || '' }, '✗ ', r.problem?.title || 'Will not build yet', h('a', { class: 'muted', onclick: () => { ROOM.open = true; paintRoom(); } }, ' why?'), ROOM.busy ? h('span', { class: 'muted' }, ' · checking …') : null);
-  box.append(h('div', { class: 'roomhead' }, h('b', {}, 'Room'), h('a', { class: 'muted', onclick: () => { ROOM.open = !ROOM.open; paintRoom(); } }, ROOM.open ? 'less' : 'details')), head || '');
+    : h('div', { class: 'room-bad', id: 'room-status', title: r.problem?.what || '' }, '✗ ', r.problem?.title || 'Will not build yet', h('a', { class: 'muted', tabindex:0, role:'button', 'aria-expanded':String(ROOM.open), onclick: () => { ROOM.open = true; paintRoom(); } }, ' why?'), ROOM.busy ? h('span', { class: 'muted' }, ' · checking …') : null);
+  box.append(h('div', { class: 'roomhead' }, h('b', {}, 'ROM space'), h('a', { class: 'muted', tabindex:0, role:'button', 'aria-expanded':String(ROOM.open), onclick: () => { ROOM.open = !ROOM.open; paintRoom(); } }, ROOM.open ? 'less' : 'details')), head || '');
   if (!r) return box;
   for (const a of r.areas || []) {
     box.append(h('div', { class: 'roomrow', title: a.title }, h('span', {}, { bank0: 'Main code', bank1: 'Second area', high: '16 KB area' }[a.area]),
@@ -42,6 +43,11 @@ function roomPanel() {
   if (e && !e.error) box.append(h('div', { class: 'roomrow', title: 'Evolution table' }, h('span', {}, 'Evolution'), meter(Math.max(0, e.room - e.need), e.room),
     h('span', { class: 'mono' + (e.need > e.room ? ' warnc' : '') }, `${e.rules}/${e.room / 2} rules`)));
   if (e && !e.error && e.need > e.room && ROOM.open) box.append(h('div', { class: 'roomused muted' }, `More rules than the game's own table holds (${e.room / 2}): the build gives the table more room, using about ${e.moved_words - e.room} words of the main code area.`));
+  const problems=(e?.routes||[]).filter(x=>!x.stock);
+  if(problems.length){
+    box.append(h('div',{class:'warnc',id:'room-routes'},problems.length+' care path warning'+(problems.length===1?'':'s')+' · Tables → Evolution'));
+    if(ROOM.open)for(const x of problems)box.append(h('div',{class:'roomused'},x.message));
+  }
   if (r.tiles && r.tiles.error) {
     const over = /(\d+) too many/.exec(r.tiles.error);
     box.append(h('div', { class: 'roomrow warnc', title: r.tiles.error }, h('span', {}, 'Drawings'), h('span', {}, ''), h('span', {}, over ? `${over[1]} tile${over[1] > 1 ? 's' : ''} over` : 'do not fit')));

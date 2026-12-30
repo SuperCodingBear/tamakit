@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 // TamaKit in the browser: the kit itself (Python, unchanged) in Pyodide, in this worker. The page's requests
 // (/api/..., answered by the service worker through bridge.js) are served by tamakit.gui.server.route(), the same
 // function that serves the desktop app, so both answer alike. The workspace (projects, backups, settings, your ROM

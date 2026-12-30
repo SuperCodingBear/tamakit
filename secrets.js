@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* Secret characters: the secrets module as a guided editor. The stage board shows every character in its slot
    (baby, child, teens, adults, secrets) from the project's own evolution table; each secret is one plain sentence
@@ -182,7 +181,7 @@ function draftPanel() {
   const nav = h('div', { class: 'secsteps' }, steps.map((t, i) => h('a', { class: D.step === i + 1 ? 'on' : '', onclick: () => { D.step = i + 1; render(); } }, `${i + 1}. ${t}`)));
   let body;
   if (D.step === 1) body = [h('div', { class: 'secgrid' }, charIdsAll().map(c => charCard(c, { on: s.character === c, onclick: () => set(x => { x.character = c; x.from = x.from.filter(f => (typeof f === 'object' ? f.character : f) !== c); D.step = x.from.length ? 3 : 2; }) }))),
-    NEWCH.some(c => !newSpec(c)) ? h('p', { class: 'muted' }, 'A brand-new character? Add it in Characters (up to two), then pick it here.') : null];
+    NEWCH.some(c => !newSpec(c)) ? h('p', { class: 'muted' }, 'A brand-new character? Add it in Characters (up to four), then pick it here.') : null];
   else if (D.step === 2) body = [h('p', { class: 'muted' }, 'Pick one or more. Its usual evolution is replaced only when the conditions hold.'),
     h('div', { class: 'secgrid' }, fromChoices(charIdsAll().filter(c => c !== s.character)).map(o => charCard(o.c, { on: hasFrom(s.from, o.f), label: o.label, branch: typeof o.f === 'object' ? o.f.branch : null, title: o.why,
       onclick: () => set(x => { x.from = hasFrom(x.from, o.f) ? x.from.filter(f => !sameFrom(f, o.f)) : x.from.concat([o.f]); }) }))),

@@ -1,4 +1,3 @@
-/* Copyright (C) 2026 Skrunkly. Part of TamaKit, licensed under the GNU GPL version 3 or later (see LICENSE). */
 'use strict';
 /* TamaKit app: one page, no libraries. The Python server does the ROM work (tamakit/gui/server.py). */
 
@@ -10,7 +9,7 @@ const S = {
   selMod: 0, soundInfo: null, jingle: null, previewPreset: 'hatch', checkRuns: false,
 };
 const ORDER = ['no_lcd_test', 'sprites', 'tables', 'sounds', 'overlay_repack', 'bank1_tables', 'two_eggs', 'p2_two_eggs', 'eggs', 'overlays_bank1', 'behind_pet', 'sleepz_fix',
-  'helpers', 'game_menu', 'menus', 'cards_hilo', 'cards_p2', 'slots', 'guess_p1', 'minigame', 'care_meters', 'calendar', 'daytime', 'clock', 'scenes', 'secret_path', 'secrets', 'rules', 'roster'];
+  'helpers', 'game_menu', 'menus', 'cards_hilo', 'cards_p2', 'slots', 'guess_p1', 'minigame', 'fish_stack', 'care_meters', 'calendar', 'daytime', 'clock', 'scenes', 'secret_path', 'secrets', 'rules', 'roster'];
 const $ = (s, el = document) => el.querySelector(s);
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -42,7 +41,8 @@ async function waitJob(id, onLog) {
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
 function dialog(body, buttons) {
   return new Promise(res => {
-    const d = $('#dlg'); $('#dlg-body').replaceChildren(body);
+    const d = $('#dlg'); d.returnValue=''; $('#dlg-body').replaceChildren(body);
+    $('#dlg-body').querySelectorAll('.it').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.dataset.studioKey='';});
     $('#dlg-buttons').replaceChildren(...buttons.map(([label, val, cls]) => h('button', { value: val, class: cls || '' }, label)));
     d.onclose = () => res(d.returnValue); d.showModal();
   });
@@ -51,16 +51,17 @@ function dialog(body, buttons) {
 // ------------------------------------------------------------------ project state, undo / redo
 const snap = () => JSON.stringify({ p: S.project, n: S.name });
 function commit(mutate, quiet) {
+  if (editingArt) return mutate(S.project);
   const before = snap();
   mutate(S.project);
   if (snap() === before) return;
   S.hist.push(before); if (S.hist.length > 300) S.hist.shift();
-  S.fut = []; S.dirty = true; S.build = null; scheduleRoom();
+  S.fut = []; S.dirty = true; S.build = null; if (!S.pets) scheduleRoom();
   if (!quiet) { S.keepScroll = true; render(); } else updateTop();
 }
-function undo() { if (!S.hist.length) return; S.fut.push(snap()); restoreSnap(S.hist.pop()); }
-function redo() { if (!S.fut.length) return; S.hist.push(snap()); restoreSnap(S.fut.pop()); }
-function restoreSnap(s) { const o = JSON.parse(s); S.project = o.p; S.name = o.n; S.dirty = true; S.build = null; scheduleRoom(); render(); }
+function undo() { if ((S.pets && PETS.busy) || !S.hist.length) return; S.fut.push(snap()); restoreSnap(S.hist.pop()); }
+function redo() { if ((S.pets && PETS.busy) || !S.fut.length) return; S.hist.push(snap()); restoreSnap(S.fut.pop()); }
+function restoreSnap(s) { const o = JSON.parse(s); S.project = o.p; S.name = o.n; S.dirty = true; S.build = null; if (S.pets) applyPetChanges(o.p.changes); else scheduleRoom(); render(); }
 function newProject(base) {
   return { format: FORMAT, name: '', target: 'real12', inputs: { base }, modules: [] };
 }
@@ -99,22 +100,58 @@ async function loadRoster() {
   S.rosterBase = base();
   setTimeout(() => deathNow(base()), 300);               // the growth chart's death screens, fetched in the background
 }
-// new characters 12-13 (roster module): their record in the project, and how they look as a "character"
-const NEWCH = [12, 13];
+// new characters 12-15 (roster module): their record in the project, and how they look as a "character"
+const NEWCH = [12, 13, 14, 15];
 const hexId = c => c.toString(16).toUpperCase();
-const newSpec = c => mod('roster')?.params?.characters?.[hexId(c)];
+const variantSpec = c => mod('roster')?.params?.egg_b_characters?.[hexId(c)];
+const useVariant = c => S.editEgg === 'B' && !!variantSpec(c);
+const rosterKey = c => useVariant(c) ? 'egg_b_characters' : 'characters';
+const physicalId = c => useVariant(c) ? c+16 : c;
+const eggSpec = (c, egg) => (egg === 'B' && variantSpec(c)) || mod('roster')?.params?.characters?.[hexId(c)];
+const newSpec = c => eggSpec(c, S.editEgg);
+const eggFrames = (c, egg) => {
+  if(c < 12) return framesOf(c);
+  const spec=eggSpec(c,egg);
+  return spec?.frames || framesOf(spec?.copy_of ?? 7);
+};
+const eggCharacterName = (c,egg) => c < 12 ? charName(c) : eggSpec(c,egg)?.name || 'NEW'+(c-11);
+function chooseRosterEgg(egg) {
+  S.editEgg=egg; S.pose=0; render();
+}
+function eggEditor(c) {
+  if(!mod('eggs') && !mod('two_eggs') && !mod('p2_two_eggs')) return null;
+  const has = c != null && variantSpec(c);
+  const both = c == null || has;
+  const bar=h('div',{class:'tools', id:'egg-editor'},'Edit ',
+    h('button',{id:'edit-egg-a',class:(!both || S.editEgg!=='B')?'on':'',onclick:()=>chooseRosterEgg('A')},both?'Egg A':'Shared by both eggs'),
+    both ? h('button',{id:'edit-egg-b',class:S.editEgg==='B'?'on':'',onclick:()=>chooseRosterEgg('B')},'Egg B') : null);
+  if(c==null) bar.append(h('small',{},'Only slots with an egg B copy have separate rows.'));
+  else if(!has) bar.append(h('button',{id:'split-egg',onclick:()=>{
+    commit(p=>{const r=p.modules.find(m=>m.use==='roster').params;
+      (r.egg_b_characters ||= {})[hexId(c)]=clone(r.characters[hexId(c)]);
+    },true); chooseRosterEgg('B');
+  }},'Make egg B copy'));
+  else if(useVariant(c)) bar.append(h('button',{id:'join-egg',onclick:()=>{
+    if(!confirm('Discard this egg B copy and use egg A for both?')) return;
+    commit(p=>{const r=p.modules.find(m=>m.use==='roster').params;
+      delete r.egg_b_characters[hexId(c)];
+      if(!Object.keys(r.egg_b_characters).length) delete r.egg_b_characters;
+    },true); chooseRosterEgg('A');
+  }},'Use egg A for both'));
+  return bar;
+}
 function charInfo(c) {
   if (c < 12) return S.roster[c];
   const sp = newSpec(c) || {}; const src = sp.copy_of ?? 7;
-  return { id: c, name: sp.name || `NEW${c - 11}`, frames: S.roster[src].frames, shares: [], shared_with: null, isNew: true, copy_of: src };
+  return { id: c, name: sp.name || `NEW${c - 11}`, frames: framesOf(src), shares: [], shared_with: null, isNew: true, copy_of: src };
 }
 const allChars = () => S.roster.concat(NEWCH.filter(c => newSpec(c)).map(charInfo));
 function rosterReason() {          // why new characters cannot be added here, or null
   if (!['P1', 'P2'].includes(family())) return 'new characters need a P1 or P2 base';
   return null;
 }
-function addNewChar(src) {
-  const c = NEWCH.find(k => !newSpec(k)); if (c == null) return toast('there is room for two new characters (C and D)');
+function addNewChar(src, original = {}) {
+  const c = NEWCH.find(k => !newSpec(k)); if (c == null) return toast('there is room for four new characters (C through F)');
   const why = rosterReason(); if (why) return toast(why);
   commit(p => {
     if (!p.modules.some(m => m.use === 'roster')) {
@@ -122,12 +159,22 @@ function addNewChar(src) {
       addModule(p, 'roster', { characters: {} }); p.target = 'emulator16';
     }
     const m = p.modules.find(x => x.use === 'roster'); m.params.characters = m.params.characters || {};
-    m.params.characters[hexId(c)] = { name: `NEW${c - 11}`, copy_of: src };
+    m.params.characters[hexId(c)] = { name: `NEW${c - 11}`, copy_of: src, ...original };
   }, true);
   S.char = c; S.pose = 0;
 }
 function setNewChar(c, fn) {
-  commit(p => { const m = p.modules.find(x => x.use === 'roster'); fn(m.params.characters[hexId(c)], m.params.characters); if (!Object.keys(m.params.characters).length) p.modules.splice(p.modules.indexOf(m), 1); }, true);
+  commit(p => { const m = p.modules.find(x => x.use === 'roster'); const key = hexId(c);
+    fn(m.params[rosterKey(c)][key], m.params.characters);
+    if (!m.params.characters[key] && m.params.egg_b_characters) delete m.params.egg_b_characters[key];
+    if (!m.params.characters[key] && m.params.per_egg) {
+      for (const [egg, swaps] of Object.entries(m.params.per_egg)) {
+        for (const [from, to] of Object.entries(swaps)) if (from === key || to === key) delete swaps[from];
+        if (!Object.keys(swaps).length) delete m.params.per_egg[egg];
+      }
+      if (!Object.keys(m.params.per_egg).length) delete m.params.per_egg;
+    }
+    if (!Object.keys(m.params.characters).length) p.modules.splice(p.modules.indexOf(m), 1); }, true);
 }
 // frames of a character as the project has them (edited or stock)
 function framesOf(c) {
@@ -142,9 +189,10 @@ function framesOf(c) {
 const halfRows = (f, half) => half === 'top' ? f.slice(0, 8) : f.slice(8, 16);
 const withHalf = (f, half, rows) => half === 'top' ? rows.concat(f.slice(8)) : f.slice(0, 8).concat(rows);
 const mirrorRows = rows => rows.map(r => r.split('').reverse().join(''));
-const linkOf = (c, pose, half) => S.project?.links?.[hexId(c)]?.[pose]?.[half] || null;
+const linkOf = (c, pose, half) => !useVariant(c) && S.project?.links?.[hexId(c)]?.[pose]?.[half] || null;
 function linkedRows(L) { const f = framesOf(L.c)[L.pose]; if (!f) return null; const r = halfRows(f, L.half); return L.mirror ? mirrorRows(r) : r; }
 function setLink(c, pose, half, L) {
+  if (useVariant(c)) return;
   commit(p => {
     p.links = p.links || {}; const k = hexId(c);
     if (L) ((p.links[k] = p.links[k] || {})[pose] = p.links[k][pose] || {})[half] = L;
@@ -152,28 +200,65 @@ function setLink(c, pose, half, L) {
     if (p.links && !Object.keys(p.links).length) delete p.links;
   }, true);
 }
-function setFrames(c, frames) {
-  const mine = S.project?.links?.[hexId(c)] || {}; const broke = [];
-  for (const [pose, hs] of Object.entries(mine)) for (const [half, L] of Object.entries(hs)) {
-    const want = linkedRows(L); if (frames[pose] && want && halfRows(frames[pose], half).join() !== want.join()) broke.push([+pose, half]);
-  }
-  for (const [pose, half] of broke) setLink(c, pose, half, null);
-  if (broke.length) toast(`The ${broke.map(([p, h]) => `${h} half of pose ${p}`).join(', ')} no longer follows the half it was linked to: it is your own drawing now.`);
-  setFramesRaw(c, frames); syncLinks(c, new Set([c]));
+// Drawing, attaching a source and refreshing all dependent halves form one undo step.
+let editingArt = false;
+function artEdit(fn) {
+  if (editingArt) return fn();
+  commit(p => {
+    editingArt = true;
+    const selected = S.editEgg;
+    try { fn(); S.editEgg='A'; syncLinks(); } finally { editingArt = false; S.editEgg=selected; }
+  }, true);
 }
-function syncLinks(src, seen) {               // halves linked to src follow it (and halves linked to those, in turn)
-  for (const [tk, poses] of Object.entries(S.project?.links || {})) {
-    const t = parseInt(tk, 16); let f = null;
-    for (const [pose, hs] of Object.entries(poses)) for (const [half, L] of Object.entries(hs)) {
-      if (L.c !== src) continue; const rows = linkedRows(L); if (!rows) continue;
-      f = f || framesOf(t).map(x => x.slice());
-      if (f[pose] && halfRows(f[pose], half).join() !== rows.join()) f[pose] = withHalf(f[pose], half, rows);
+function setFrames(c, frames) {
+  artEdit(()=>{
+    const mine = (!useVariant(c) && S.project?.links?.[hexId(c)]) || {};
+    for (const [pose, hs] of Object.entries(mine)) for (const [half, L] of Object.entries(hs)) {
+      const want = linkedRows(L);
+      if (!frames[pose] || !want || halfRows(frames[pose],half).join()!==want.join()) {
+        setLink(c,pose,half,null);
+        toast('Edited half unlinked. Undo restores the link and drawing.');
+      }
     }
-    if (f && JSON.stringify(f) !== JSON.stringify(framesOf(t)) && !seen.has(t)) { seen.add(t); setFramesRaw(t, f); syncLinks(t, seen); }
+    setFramesRaw(c,frames);
+  });
+}
+const halfKey = (c,pose,half)=>hexId(c)+'/'+pose+'/'+half;
+function resolveHalf(src, blocked) {
+  const seen = new Set([blocked]);
+  let flip = false;
+  while (src) {
+    const {c,pose,half,mirror} = src;
+    const id = halfKey(c,pose,half);
+    if (seen.has(id) || (c>=12 && !newSpec(c)) || !framesOf(c)[pose]) return null;
+    seen.add(id);
+    flip = flip!==!!mirror;
+    src=linkOf(c,pose,half);
+    if (!src && c>=12 && !newSpec(c).frames) src={c:newSpec(c).copy_of??7,pose,half};
+    if (!src) return linkedRows({c,pose,half,mirror:flip});
   }
+  return null;
+}
+function syncLinks() {
+  for (const [key,poses] of Object.entries(S.project.links || {})) {
+    const c=parseInt(key,16);
+    if(c>=12 && !newSpec(c)){delete S.project.links[key];continue;}
+    const f=framesOf(c).slice();
+    let changed=false;
+    for(const [i,hs] of Object.entries(poses)) for(const [half,src] of Object.entries(hs)){
+      const rows=resolveHalf(src,halfKey(c,i,half));
+      if(!rows || !f[i]) {setLink(c,i,half,null);continue;}
+      if(rows.join()!==halfRows(f[i],half).join()){
+        f[i]=withHalf(f[i],half,rows);
+        changed=true;
+      }
+    }
+    if(changed) setFramesRaw(c,f);
+  }
+  if(S.project.links && !Object.keys(S.project.links).length) delete S.project.links;
 }
 function setFramesRaw(c, frames) {
-  if (c >= 12) return setNewChar(c, sp => { if (JSON.stringify(frames) === JSON.stringify(charInfo(c).frames)) delete sp.frames; else sp.frames = frames; });
+  if (c >= 12) return setNewChar(c, sp => { sp.frames = frames; });
   commit(p => {
     const k = c.toString(16).toUpperCase(); const stock = JSON.stringify(S.roster[c].frames);
     if (JSON.stringify(frames) === stock) {
@@ -222,6 +307,7 @@ function paintLcd(c, rows, scale = 4, w, hgt) {
   c.width = w * scale; c.height = hgt * scale;
   const g = c.getContext('2d'); const css = getComputedStyle(document.documentElement);
   g.fillStyle = css.getPropertyValue('--lcd').trim(); g.fillRect(0, 0, c.width, c.height);
+  if(scale===22){g.fillStyle="rgba(34,55,44,.13)"; for(let i=1;i<16;i++){g.fillRect(i*scale-1,0,1,c.height);g.fillRect(0,i*scale-1,c.width,1);}}
   g.fillStyle = css.getPropertyValue('--lcd-on').trim();
   const gap = scale >= 6 ? 1 : 0;
   rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') g.fillRect(x * scale, y * scale, scale - gap, scale - gap); });
@@ -248,93 +334,145 @@ async function playText(text) {
 
 // ------------------------------------------------------------------ top bar
 function updateTop() {
+  const busy = !!PETS.busy;
+  $('#btn-open').disabled = busy;
+  $('#projname').disabled = busy || (S.pets && !S.project);
+  for (const id of ['mode-beginner','mode-advanced','btn-report']) $('#' + id).hidden = !!S.pets;
   { const q = $('#btn-quit'); if (q) q.hidden = !S.info?.desktop; }
-  { const b = $('#btn-play'); if (b) { b.disabled = !S.project || S.building; b.textContent = S.building ? 'Building …' : LIVE.sid ? '↻ Restart' : '▶ Play'; } }
-  $('#projname').value = S.name; $('#dirty').hidden = !S.dirty;
-  $('#btn-undo').disabled = !S.hist.length; $('#btn-redo').disabled = !S.fut.length;
-  $('#btn-save').disabled = !S.project; $('#btn-backups').disabled = !S.name;
+  { const b = $('#btn-play'); if (b) { b.disabled = busy || !S.project || S.building || (S.pets && !PETS.build); b.textContent = S.building ? 'Building…' : LIVE.sid ? 'Restart' : 'Play'; } }
+  if(document.activeElement!==$('#projname')) $('#projname').value = S.name; $('#dirty').hidden = !S.dirty;
+  $('#btn-undo').disabled = busy || !S.hist.length; $('#btn-redo').disabled = busy || !S.fut.length;
+  $('#btn-save').disabled = busy || !S.project; $('#btn-backups').disabled = busy || !S.name;
+  $('#mode-beginner').setAttribute('aria-pressed',S.mode==='beginner');
+  $('#mode-advanced').setAttribute('aria-pressed',S.mode==='advanced');
   $('#mode-beginner').classList.toggle('on', S.mode === 'beginner'); $('#mode-advanced').classList.toggle('on', S.mode === 'advanced');
+  studioTop();
 }
+function unsaved() { return S.dirty || (S.pets && PETS.previous?.dirty); }
 function setupTop() {
   $('#btn-undo').onclick = undo; $('#btn-redo').onclick = redo;
-  $('#mode-beginner').onclick = () => { S.mode = 'beginner'; render(); };
+  $('#mode-beginner').onclick = () => { S.mode = 'beginner'; if(S.step==='base')S.step='character'; render(); };
   $('#mode-advanced').onclick = () => { S.mode = 'advanced'; render(); };
   $('#projname').oninput = e => { S.name = e.target.value.trim(); S.dirty = true; updateTop(); };
   $('#btn-save').onclick = save; $('#btn-open').onclick = openDialog; $('#btn-backups').onclick = backupsDialog;
   $('#btn-report').onclick = reportProblem; $('#btn-help').onclick = helpMenu;
   $('#btn-play').onclick = playNow;
   $('#btn-quit').onclick = async () => {
-    if (S.dirty && !confirm('This project has unsaved changes. Quit anyway?')) return;
+    if (unsaved() && !confirm('This project has unsaved changes. Quit anyway?')) return;
     try { await api('quit', {}); } catch (e) {}
     document.body.innerHTML = '<p style="padding:40px">TamaKit has closed. You can close this window.</p>';
   };
-  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && S.project) { e.preventDefault(); playNow(); } });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && S.project && !$('dialog[open]')) { e.preventDefault(); playNow(); } });
   document.addEventListener('keydown', e => {
-    if (!(e.ctrlKey || e.metaKey) || e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text')) return;
+    if (!S.project || $('dialog[open]') || !(e.ctrlKey || e.metaKey) || e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text')) return;
     if (e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
     else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
     else if (e.key === 's') { e.preventDefault(); save(); }
   });
-  window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
 }
 async function save() {
-  if (!S.project) return;
+  if (!S.project || (S.pets && PETS.busy)) return;
+  syncPetChanges();
   if (!S.name) {
     const inp = h('input', { value: 'my tamagotchi', style: 'width:100%' });
     const v = await dialog(h('div', {}, h('h3', {}, 'Save as'), inp), [['Cancel', 'no'], ['Save', 'yes', 'primary']]);
     if (v !== 'yes') return; S.name = inp.value.trim();
   }
   S.project.name = S.project.name || S.name;
-  try { const r = await api('save', { name: S.name, project: S.project }); S.dirty = false; updateTop(); toast(r.backup ? 'Saved. The previous version is in Backups.' : 'Saved.'); }
+  const saving = snap();
+  try { const r = await api('save', { name: S.name, project: S.project }); if (saving === snap()) S.dirty = false; updateTop(); toast(r.backup ? 'Saved. The previous version is in Backups.' : 'Saved.'); }
   catch (e) { toast(e.message, 5000); }
 }
 async function openDialog() {
   const r = await api('projects');
   const pick = async (q) => {
-    const j = await api('project?' + q);
     $('#dlg').close('x');
-    S.project = j.project; S.name = q.startsWith('name=') ? decodeURIComponent(q.slice(5)) : '';
+    if(unsaved()&&!await confirmLeave())return;
+    let j;try{j=await api('project?' + q);}catch(e){toast(e.message,6000);return;}
+    const name = q.startsWith('name=') ? decodeURIComponent(q.slice(5)) : '';
+    if (isPetProject(j.project)) return petPick(null, j.project, name, true);
+    if (LIVE.sid) await liveStop();
+    S.pets = false;
+    S.editEgg='A'; S.project = j.project; S.name = name;
     S.hist = []; S.fut = []; S.dirty = false; S.build = null; S.preview = null;
-    S.step = 'character'; scheduleRoom(); await loadRoster(); render();
+    S.char=1; S.pose=0; S.step = 'character'; scheduleRoom(); await loadRoster(); render();
   };
   const modIn = h('input', { type: 'file', id: 'open-mod-file', accept: '.tkmod,application/json', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(t => { $('#dlg').close('x'); openMod(t); }); } });
-  const body = h('div', {}, h('div', { class: 'tools' }, h('button', { id: 'btn-open-mod', onclick: () => modIn.click() }, 'Open a mod file (.tkmod)…'), modIn,
-      h('button', { id: 'btn-pets', title: 'Angel, Umino, Mothra, Digital Monster …: play them and redraw their pictures', onclick: () => { $('#dlg').close('x'); openPets(); } }, 'Other pets (first step)…')),
+  const body = h('div', {}, h('div', { class: 'tools' }, h('button', { id: 'btn-open-mod', hidden: !!S.pets, onclick: () => modIn.click() }, 'Open a mod file (.tkmod)…'), modIn,
+      h('button', { id: 'btn-pets', title: 'Edit a vintage Tamagotchi or Digital Monster', onclick: () => { $('#dlg').close('x'); openPets(); } }, 'Browse virtual pets…')),
     h('h3', {}, 'Your projects'),
     h('div', { class: 'list' }, r.projects.length ? r.projects.map(p => h('div', { class: 'it', onclick: () => pick('name=' + encodeURIComponent(p.name)) },
       h('b', {}, p.name), ' ', h('span', { class: 'muted' }, `${p.base} · ${new Date(p.modified * 1000).toLocaleString()}`))) : h('div', { class: 'muted' }, 'None saved yet.')),
-    h('h3', {}, 'Examples from the kit'), h('div', { class: 'list' }, r.examples.map(x => h('div', { class: 'it', onclick: () => pick('example=' + encodeURIComponent(x.path)) },
-      h('span', { class: 'mono' }, x.path.replace('projects/', '')), h('div', { class: 'muted' }, x.title)))));
+    h('details', {}, h('summary', {}, 'Example projects'), h('div', { class: 'list' }, r.examples.map(x => h('div', { class: 'it', onclick: () => pick('example=' + encodeURIComponent(x.path)) },
+      h('span', { class: 'mono' }, x.path.replace('projects/', '')), h('div', { class: 'muted' }, x.title))))));
   await dialog(body, [['Close', 'x']]);
 }
-// ---- mods: one file to share (tamakit/mod.py): the project with no ROM content; opened against this computer's ROM
+// ---- mods: one file to share (tamakit/mod.py): a canonical preset reference; opened against this computer's ROM
+function eggModules(){
+  const entries=(S.project?.modules||[]).filter(m=>['eggs','two_eggs','p2_two_eggs'].includes(m.use));
+  return Object.fromEntries(entries.map(m=>[m.use,m.params||{}]));
+}
+function routeWarnings(issues){
+  const rows=(issues||[]).filter(r=>r.rule==='W-EVOLUTION'||r.stock===false);
+  if(!rows.length)return null;
+  return h('div',{class:'note warn route-warnings',role:'status'},
+    h('b',{},'Unreachable care paths'),
+    h('ul',{},rows.map(r=>h('li',{},r.message))),
+    h('small',{},'Review Tables → Evolution before export. Secret events and custom code may provide other routes.'));
+}
 async function shareMod() {
-  const ti = h('input', { type: 'text', id: 'mod-title', value: S.project.name || S.name || '', maxlength: 60, style: 'width:100%' });
-  const au = h('input', { type: 'text', id: 'mod-author', maxlength: 60, style: 'width:100%' });
-  const de = h('textarea', { id: 'mod-desc', rows: 4, maxlength: 1000, style: 'width:100%', placeholder: 'What it changes, how to find the secrets …' });
-  const v = await dialog(h('div', {}, h('h3', {}, 'Share as a mod'),
-    h('p', { class: 'muted' }, 'One .tkmod file with this project. It holds no ROM content: poses you changed are kept as the dots you changed, and whoever opens it needs their own copy of the ROM it was made for.'),
-    h('label', {}, 'Title', ti), h('label', {}, 'By (optional)', au), h('label', {}, 'About it (optional)', de)), [['Cancel', 'x'], ['Make the file', 'ok']]);
-  if (v !== 'ok') return;
-  try {
-    const { mod } = await api('mod/export', { project: S.project, title: ti.value, author: au.value, description: de.value });
-    window.__lastMod = mod;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(mod)], { type: 'application/json' }));
-    a.download = `${(mod.title || 'mod').replace(/[^A-Za-z0-9 ._-]/g, '').trim() || 'mod'}.tkmod`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    toast('Mod file made: give it to anyone who has the same ROM.');
-  } catch (e) { toast(e.message, 9000); }
+  const data=mod('tables')?.params?.evolution;
+  let issues=[];
+  if(data||mod('eggs')){
+    try{
+      const check=await api('table/check',{base:base(),name:'evolution',data:data||await stockTable('evolution'),egg_modules:eggModules()});
+      issues=check.layout?.routes;
+    }catch(e){toast(e.message,9000);return}
+  }
+  const v=await dialog(h('div',{},h('h3',{},'Share a preset reference'),routeWarnings(issues),
+    h('p',{},'The file contains only the model, input fingerprint and preset ID. The recipient supplies the same ROM.'),
+    h('p',{class:'muted'},'Available for unchanged Friends, Five, Seven and Eight presets. Custom edits stay in your local project.')),
+    [['Cancel','x'],['Create reference','ok']]);
+  if(v!=='ok')return;
+  try{
+    const {mod}=await api('mod/export',{project:S.project});
+    saveReference(mod);
+  }catch(e){toast(e.message,9000)}
+}
+function saveReference(ref){
+  // The backend owns every byte, including the download filename.
+  const name=ref.model+'-'+ref.preset+'.tkmod';
+  h('a',{href:'api/reference?f='+encodeURIComponent(name),download:''}).click();
+}
+function privateOrigin(o){
+  if(!o?.private)return null;
+  const c=o.counts;
+  return h('details',{class:'note',id:'private-origin'},
+    h('summary',{},'Private ROM · '+o.words.toLocaleString()+' words tracked'),
+    h('p',{},'In place '+(c.direct||0)+' · Copied '+(c.copied||0)+' · Derived or generated '+(c.derived||0)+' · Padding '+(c.padding||0)),
+    h('p',{},'Copied words retain the input address. Computed words and edits inherit the privacy of the whole build. Keep this ROM, the local word map and pet saves private. Share a preset reference to let someone rebuild locally.'));
 }
 async function openMod(text) {
   let mod; try { mod = JSON.parse(text); } catch { return toast('That is not a TamaKit mod (.tkmod).', 6000); }
+  if(mod?.format==='tamakit-vintage-reference/2'){
+    const d=(await api('lab')).models[mod.model];
+    if(!d?.original || mod.sha256!==d.original || Object.keys(mod).sort().join()!=='format,model,preset,sha256' ||
+       !['standard','trio'].includes(mod.preset) || (mod.preset==='trio'&&!d.trio))return toast('Invalid vintage reference.');
+    if(!S.info.pets.some(p=>p.sha256===d.original))return toast('Add the exact local ROM first.');
+    return labLoad(mod.model,d,mod.preset==='trio');
+  }
+  if(mod?.format==='tamakit-arcade/1') return openArcade(mod);
   let r; try { r = await api('mod/open', { mod }); } catch (e) { return toast(e.message, 8000); }
-  if (!r.ok) return dialog(h('div', {}, h('h3', {}, r.title || 'A mod'), h('p', {}, S.info.web ? `It needs a ROM this browser does not have: ${r.missing.join(', ')}. Add that dump on the Pick a Tamagotchi page, then open the mod again.` : `It needs a ROM this computer does not have: ${r.missing.join(', ')}. Put that dump in the roms folder, then open the mod again.`)), [['Close', 'x']]);
+  if (!r.ok) return dialog(h('div', {}, h('h3', {}, r.title || 'A mod'), h('p', {}, S.info.web ? `It needs a ROM this browser does not have: ${r.missing.join(', ')}. Add that file in the ROM library, then open the mod again.` : `It needs a ROM this computer does not have: ${r.missing.join(', ')}. Put that dump in the roms folder, then open the mod again.`)), [['Close', 'x']]);
   const v = await dialog(h('div', { id: 'mod-card' }, h('h3', {}, r.title), r.author ? h('div', { class: 'muted' }, `by ${r.author}${r.made ? ' · ' + r.made : ''}`) : null,
     r.description ? h('p', {}, r.description) : null,
     r.preview.length ? h('div', { class: 'tools' }, r.preview.map(rows => lcdCanvas(rows, rows[0].length > 16 ? 3 : 5))) : null,
-    h('p', { class: 'muted' }, `For ${r.base} · ${r.size || ''} · ${r.modules.length} modules. Opening it replaces the project you have open (Undo brings it back).`)), [['Cancel', 'x'], ['Open this mod', 'ok']]);
-  if (v !== 'ok') return;
-  S.project = r.project; S.name = ''; S.hist = []; S.fut = []; S.dirty = true; S.build = null; S.preview = null;
-  S.step = 'character'; scheduleRoom(); await loadRoster(); render(); toast(`Opened “${r.title}”. Build it to play.`);
+    h('p', { class: 'muted' }, `For ${r.base} · ${r.size || ''} · ${r.modules.length} modules. Opening it replaces the project you have open.`)), [['Cancel', 'x'], ['Open this mod', 'ok']]);
+  if (v !== 'ok'||(unsaved()&&!await confirmLeave())) return;
+  if(LIVE.sid)await liveStop();
+  S.editEgg='A'; S.project = r.project; S.name = ''; S.hist = []; S.fut = []; S.dirty = true; S.build = null; S.preview = null;
+  S.char=1; S.pose=0; S.step = 'character'; scheduleRoom(); await loadRoster(); render(); toast(`Opened “${r.title}”. Build it to play.`);
 }
 async function backupsDialog() {
   if (!S.name) return;
@@ -342,27 +480,34 @@ async function backupsDialog() {
   const body = h('div', {}, h('h3', {}, `Backups of “${S.name}”`), h('p', { class: 'muted' }, 'Each save keeps the version it replaced (the last 50). Restoring loads it here; Save to keep it.'),
     h('div', { class: 'list' }, r.backups.length ? r.backups.map(b => h('div', { class: 'it', onclick: async () => {
       const j = await api('restore', { name: S.name, id: b.id }); $('#dlg').close('x');
+      if (isPetProject(j.project) || S.pets) {
+        if (!S.pets || !isPetProject(j.project) || j.project.inputs.sha256 !== S.project.inputs.sha256)
+          return toast('This backup uses a different ROM. Open its matching project first.', 6000);
+        applyPetChanges(j.project.changes);
+        render();
+        return toast('Backup loaded. Undo goes back.');
+      }
       commit(p => { p.modules = j.project.modules; p.inputs = j.project.inputs; p.target = j.project.target; p.name = j.project.name; });
       toast('Backup loaded. Undo goes back.');
     } }, b.when)) : h('div', { class: 'muted' }, 'No backups yet (they appear after the second save).')));
   await dialog(body, [['Close', 'x']]);
 }
 async function reportProblem() {
-  const note = h('textarea', { rows: 4, placeholder: 'What happened? (optional)' });
-  const v = await dialog(h('div', {}, h('h3', {}, 'Report a problem'),
-    h('p', { class: 'muted' }, 'Makes a zip with your project, the last build’s messages, the app version and your ROMs’ fingerprints (SHA-256). It does not include any ROM contents.'), note),
-    [['Cancel', 'no'], ['Make the report', 'yes', 'primary']]);
-  if (v !== 'yes') return;
+  const v=await dialog(h('div',{},h('h3',{},'Create a support summary'),
+    h('p',{},'Includes Studio version, browser mode and build status. Omits files, free text, logs, ROMs and project data.')),
+    [['Cancel','no'],['Create summary','yes','primary']]);
+  if(v!=='yes')return;
   try {
-    const r = await api('report', { project: S.project, job: S.buildJob, note: note.value, page: { mode: S.mode, step: S.step, tab: S.tab } });
-    await dialog(h('div', {}, h('h3', {}, 'Report ready'), h('p', {}, 'Saved as ', h('span', { class: 'mono' }, r.path)), h('p', {}, h('a', { href: r.download }, 'Download the zip'))), [['Close', 'x']]);
-  } catch (e) { toast(e.message, 5000); }
+    const r=await api('report',{job:S.buildJob});
+    await dialog(h('div',{},h('h3',{},'Summary ready'),h('a',{href:r.download,download:r.path},'Download summary ZIP')), [['Close','x']]);
+  }catch(e){toast(e.message,5000)}
 }
 
 // ------------------------------------------------------------------ layout
-const STEPS = [['base', 'Pick a Tamagotchi'], ['character', 'Pick a character'], ['draw', 'Draw it'], ['behaviour', 'Change how it behaves'], ['secrets', 'Secret characters'], ['extras', 'Extras: eggs, clock, games'], ['export', 'Build and try it']];
+const STEPS = [['character','Characters'],['draw','Artwork'],['behaviour','Behavior'],['chart','Growth chart'],['secrets','Secrets'],['extras','Games & extras'],['export','Build & play']];
 const TABS = [['project', 'Project'], ['characters', 'Characters'], ['tables', 'Tables'], ['sound', 'Sound'], ['scenes', 'Scenes'], ['minigames', 'Games'], ['menus', 'Menus'], ['tree', 'Evolution tree'], ['secrets', 'Secrets'], ['translate', 'Translate'], ['chart', 'Growth chart'], ['build', 'Build & preview']];
 function render() {
+  syncPetChanges();
   updateTop(); if (typeof gfxTarget === 'function') gfxTarget(null);
   const side = $('#side'), view = $('#view');
   // an edit redraws the page: keep the place the user was looking at (and the page's height until the parts that
@@ -370,34 +515,34 @@ function render() {
   const keep = S.keepScroll; S.keepScroll = false;
   const y = window.scrollY;
   if (keep) { view.style.minHeight = view.offsetHeight + 'px'; clearTimeout(render.t); render.t = setTimeout(() => { view.style.minHeight = ''; }, 600); }
-  if (S.pets) { side.replaceChildren(h('div', { class: 'hint' }, 'Other pets: play them and redraw their pictures.')); view.replaceChildren(...petsView().filter(x => x != null)); }
-  else if (S.mode === 'beginner') {
-    side.replaceChildren(...STEPS.map(([k, t], i) => h('a', { class: (S.step === k ? 'on ' : '') + (stepDone(k) ? 'done' : ''), onclick: () => { if (k === 'base' || S.project) { S.step = k; render(); } } },
-      h('span', { class: 'n' }, i + 1), t)), roomPanel(), h('div', { class: 'hint' }, 'Advanced mode has every editor: tables, sound, games, menus, modules.'));
-    view.replaceChildren(...beginnerView().filter(x => x != null));
-  } else {
-    side.replaceChildren(h('div', { class: 'hint' }, base() ? `${base()} · ${S.project.target === 'real12' ? '12 KB (original size)' : '16 KB (more room)'}` : 'Open a project, or pick a Tamagotchi in Beginner mode.'),
-      roomPanel(),
-      ...(S.project ? (S.project.modules.map((m, i) => h('a', { class: S.tab === 'project' && S.selMod === i ? 'on' : '', onclick: () => { S.tab = 'project'; S.selMod = i; render(); } }, h('span', { class: 'mono muted' }, String(i + 1).padStart(2)), m.use))) : []));
-    view.replaceChildren(...(S.project ? [h('div', { class: 'tabs' }, TABS.map(([k, t]) => h('a', { class: S.tab === k ? 'on' : '', onclick: () => { S.tab = k; render(); } }, t))), ...advancedView().filter(x => x != null)] : [h('p', { class: 'lead' }, 'No project yet. Use Open, or switch to Beginner mode and pick a Tamagotchi.')]));
-  }
+  studioView(side,view);
   if (keep) { window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }
 }
-function stepDone(k) {
-  if (!S.project) return false;
-  return { base: !!base(), character: S.step !== 'base' && S.step !== 'character', draw: !!mod('sprites'), behaviour: !!mod('tables'), secrets: !!mod('secrets'), extras: !!(mod('eggs') || mod('clock') || mod('minigame')), export: !!S.build?.ok }[k];
-}
-
 // ------------------------------------------------------------------ beginner
 // Extras: eggs to choose from, the clock, ready-made games (the same panels as in Advanced; every one optional)
 function extrasView() {
   const added = name => S.project.modules.some(m => m.use === 'minigame' && m.params?.program?.name === name);
-  return [h('h2', {}, 'Extras'),
-    h('p', { class: 'lead' }, 'All optional. Eggs to choose from at the start, how the clock looks, and ready-made games for the game menu. Each one takes a little room; the Room box on the left says how much is left.'),
-    eggsPanel(),
-    h('div', { class: 'secpanel', id: 'extras-clock' }, ...clockPanel()),
-    h('div', { class: 'secpanel', id: 'extras-games' }, h('h3', {}, 'Ready-made games'),
+  return [h('h2', {}, 'Games & extras'),
+    h('p', { class: 'lead' }, 'Add games, customize the clock or choose which eggs can hatch. Check ROM space as you go.'),
+    ['P1','P2'].includes(family())&&!mod('two_eggs')&&!mod('p2_two_eggs')?arcadePicker():null,
+    studioSection('eggs','Eggs and hatchlings',eggsPanel()),
+    studioSection('clock','Clock and time display',h('div', { class: 'secpanel', id: 'extras-clock' }, ...clockPanel())),
+    studioSection('scenes','Custom games and scene rules',graphicEditor('portable',null,true),graphicEditor('portable'),portableDigitPanel()),
+    h('details', { class: 'studio-section', id: 'extras-games' }, h('summary', {}, 'More ready-made games'),
       h('p', { class: 'muted' }, 'Each goes in the game menu (16 KB size). Change them, or build your own, under Advanced → Games.'),
+      h('div',{class:'tools'}, h('button',{id:'legacy-arcade',class:'primary',onclick:()=>installCompact('arcade')},'Add REELS + BANK'), 'Keep the current menu and add the two arcade games.'),
+      ...[['reels','REELS','SLOTS Deluxe · Lock three symbols with B. Try for 777.'],
+          ['twenty','BANK','A draws, B banks 17 or more. Aim for 21.'],
+          ['fish','FISH','Wait for a bite and press B. Catch three.'],
+          ['duel','DUEL','B at the flash. Each round is faster.'],
+          ['stack','STACK','Match the falling block to its base four times with B.'],
+          ['echo','ECHO','Repeat the growing sequence with A and B.'],
+          ['cart','CART','Jump six spikes with B. Time the jump to collect gems.'],
+          ['air','AIR','B dives for treasure. A rises one level. Keep enough air to return.'],
+          ['lock', 'LOCK', 'Press B to stop each reel on the left symbol. The last reel spins faster.'],
+          ['dive', 'DIVE', 'B dives for pearls. A surfaces after two or more. Every extra dive risks a shark.']].map(([name, title, tip]) =>
+        h('div', { class: 'tools' }, added(name) ? h('span', { class: 'badge ok' }, title + ' added') :
+          h('button', { class: 'small extras-game', 'data-game': name, onclick: () => installCompact(name) }, '+ ' + title), tip)),
       h('div', { class: 'tools' }, Object.values(GB_PRESETS).map(g => added(g.name) ? h('span', { class: 'badge ok' }, `${g.title} added`)
         : h('button', { class: 'small extras-game', 'data-game': g.name, onclick: async () => { await gbInstall(JSON.parse(JSON.stringify(g))); render(); } }, `+ ${g.title}`)))),
     h('div', { class: 'tools', style: 'margin-top:20px' }, h('button', { onclick: () => { S.step = 'secrets'; render(); } }, '← Secret characters'),
@@ -405,47 +550,20 @@ function extrasView() {
 }
 function beginnerView() {
   if (S.step !== 'base' && !S.project) S.step = 'base';
-  if (S.step === 'base') {
-    const pick = async spec => {
-      if (S.project && base() !== spec && S.project.modules.length) {
-        const v = await dialog(h('p', {}, 'Start a new project on ' + spec + '? (Your changes so far stay in Undo.)'), [['Cancel', 'no'], ['Start', 'yes', 'primary']]);
-        if (v !== 'yes') return;
-      }
-      if (S.project) S.hist.push(snap());
-      S.project = newProject(spec); S.dirty = true; S.build = null; S.preview = null; S.roster = null; S.ed = null; scheduleRoom();
-      try { await loadRoster(); } catch (e) { toast(e.message); return; }
-      S.step = 'character'; render();
-    };
-    const eds = S.info.editions || [];
-    const fam = f => f === 'P1' ? 'Tamagotchi (P1)' : 'Tamagotchi Angel / P2';
-    if (S.info.web) return [h('h2', {}, 'Pick a Tamagotchi'), h('p', { class: 'lead' }, (S.info.public ? 'Made from your own dumps of the original Bandai toys.' : 'Every edition, made from your own ROM files.') +
-        ' They stay in this browser: TamaKit runs here, nothing is uploaded. The original files are never changed: every build makes a new ROM.'), webRomsPanel(),
-      ...baseCards()];
-    return [h('h2', {}, 'Pick a Tamagotchi'), h('p', { class: 'lead' }, (S.info.public ? 'Made from your own dumps of the original Bandai toys (in ' : 'Every edition, in Japanese or English, made from your own ROM files (in ') + S.info.roms_dir + '). The original files are never changed: every build makes a new ROM.'),
-      S.info.roms.length ? null : h('div', { class: 'note bad' }, 'No usable ROMs found. Put your Tamagotchi P1 / P2 ROM files in ' + S.info.roms_dir + ', then press Look again.'),
-      (S.info.skipped || []).length ? h('div', { class: 'note warn', id: 'roms-skipped' }, h('b', {}, 'Files in the ROM folder that the kit cannot use:'),
-        h('ul', {}, S.info.skipped.map(x => h('li', {}, h('span', { class: 'mono' }, x.file), ': ', x.why)))) : null,
-      h('div', { class: 'tools' }, h('button', { id: 'roms-rescan', onclick: async () => { try { S.info = await api('rescan', {}); render(); toast(`${S.info.roms.length} ROM${S.info.roms.length === 1 ? '' : 's'} found`); } catch (e) { toast(e.message); } } }, 'Look again'),
-        h('span', { class: 'muted' }, 'after adding or renaming ROM files; no restart needed')),
-      ...baseCards()];
-    function baseCards() { return ['P1', 'P2'].map(f => eds.some(e => e.family === f) ? h('div', {}, h('h3', {}, fam(f)), h('div', { class: 'cards' }, eds.filter(e => e.family === f).map(e => h('div', {
-        class: 'card' + (base() === e.spec || base() === e.id ? ' on' : '') + (e.ok ? '' : ' off'), 'data-spec': e.spec, title: e.ok ? (e.owned ? 'your ROM file' : 'built from your ROMs') : e.needs,
-        onclick: () => e.ok ? pick(e.owned ? e.id : e.spec) : toast(e.needs) },
-        h('div', { class: 't' }, e.title), h('div', { class: 's' }, e.ok ? (e.owned ? 'your ROM' : 'made from your ROMs') : 'needs another ROM'))))) : null); }
-  }
+  if (S.step === 'base') return libraryView();
   if (!S.roster) { loadRoster().then(render); return [h('p', {}, h('span', { class: 'spinner' }), ' reading the ROM ...')]; }
-  if (S.step === 'character') return [h('h2', {}, 'Pick a character'), h('p', { class: 'lead' }, 'Each life stage is a character. Pick one to redraw and to change how it behaves. A dot marks the ones you changed.'),
+  if (S.step === 'character') return [h('h2', {}, 'Characters'), h('p', { class: 'lead' }, 'Select a life stage to edit its artwork and behavior. A dot marks your changes.'),
     h('div', { class: 'cards' }, allChars().map(c => h('div', { class: 'card' + (S.char === c.id ? ' on' : '') + (edited(c.id) ? ' edited' : ''), onclick: () => { S.char = c.id; S.pose = 0; S.step = 'draw'; render(); } },
       lcdCanvas(framesOf(c.id)[0], 5), h('div', { class: 't' }, c.name, ' ', charBadge(c.id)), h('div', { class: 's' }, c.isNew ? `new · ${framesOf(c.id).length} poses` : `${c.frames.length} poses`))),
-      NEWCH.some(k => !newSpec(k)) ? h('div', { class: 'card' + (rosterReason() ? ' off' : ''), id: 'add-char', title: rosterReason() || 'a 13th or 14th character, reached through the evolution table',
+      NEWCH.some(k => !newSpec(k)) ? h('div', { class: 'card' + (rosterReason() ? ' off' : ''), id: 'add-char', title: rosterReason() || 'a new character (C through F), reached through the evolution table',
         onclick: () => { addNewChar(S.char < 12 ? S.char : 7); if (!rosterReason()) { S.step = 'draw'; render(); } } },
-        h('div', { class: 't', style: 'font-size:28px;line-height:80px' }, '+'), h('div', { class: 't' }, 'New character'), h('div', { class: 's' }, 'starts as a copy of the one picked')) : null,
+        h('div', { class: 't', style: 'font-size:28px;line-height:80px' }, '+'), h('div', { class: 't' }, 'New character'), h('div', { class: 's' }, 'Copy selected character')) : null,
       NEWCH.some(k => !newSpec(k)) ? h('div', { class: 'card' + (rosterReason() ? ' off' : ''), id: 'add-blank', title: rosterReason() || 'a new character with every pose blank: draw them one at a time',
-        onclick: () => { const src = S.char < 12 ? S.char : 7; addNewChar(src); if (rosterReason()) return; const c = NEWCH.filter(k => newSpec(k)).pop();
+        onclick: () => { const src = S.char < 12 ? S.char : 7; addNewChar(src); if (rosterReason()) return; const c = S.char;
           setNewChar(c, sp => { sp.frames = charInfo(c).frames.map(() => Array(16).fill('.'.repeat(16))); }); S.char = c; S.pose = 0; S.step = 'draw'; render(); } },
-        h('div', { class: 't', style: 'font-size:28px;line-height:80px' }, '□'), h('div', { class: 't' }, 'From scratch'), h('div', { class: 's' }, 'blank tiles, drawn one at a time')) : null),
+        h('div', { class: 't', style: 'font-size:28px;line-height:80px' }, '□'), h('div', { class: 't' }, 'From scratch'), h('div', { class: 's' }, 'Start with blank poses')) : null),
     NEWCH.some(k => newSpec(k)) ? h('p', { class: 'muted' }, 'New characters appear only where the evolution table sends the pet, or as a secret: set that in Tables → Evolution or in Secret characters. They need the 16 KB (emulator) size.') : null,
-    h('p', { class: 'muted' }, '✓ = fine as it is; ✗ = something needs changing before it will work (hover it, or see Room in the sidebar). Checked after every change, before you build.'),
+    h('p', { class: 'muted' }, 'Studio checks each character as you edit. Open ROM space in the sidebar for details.'),
     h('div', { class: 'tools' }, h('button', { id: 'open-chart', onclick: () => { S.step = 'chart'; render(); } }, 'See the growth chart'))];
   if (S.step === 'chart') return chartView(true);
   if (S.step === 'draw') return drawView(true);
@@ -456,48 +574,33 @@ function beginnerView() {
   return [];
 }
 
-// in the browser: ROM files are picked here (kept in this browser's storage), and can be taken out again
-function webRomsPanel() {
-  const inp = h('input', { type: 'file', id: 'web-rom-input', multiple: true, hidden: true, accept: '.bin,.rom,application/octet-stream', onchange: async e => {
-    const add = [];
-    for (const f of e.target.files) { const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); add.push({ name: f.name, b64: btoa(s) }); }
-    e.target.value = '';
-    try { S.info = await api('webroms', { add }); render(); toast(`${S.info.roms.length} ROM${S.info.roms.length === 1 ? '' : 's'} ready`); } catch (err) { toast(err.message, 8000); } } });
-  const files = S.info.rom_files || [], usable = new Set(S.info.roms.map(r => r.file)), skipped = Object.fromEntries((S.info.skipped || []).map(x => [x.file, x.why]));
-  return h('div', { class: 'secpanel', id: 'web-roms' }, h('h3', { style: 'margin-top:0' }, 'Your ROM files'),
-    files.length ? h('ul', {}, files.map(f => h('li', { class: usable.has(f) ? '' : 'muted' }, h('span', { class: 'mono' }, f), ': ',
-      usable.has(f) ? (S.info.roms.find(r => r.file === f)?.name || 'ready') : (skipped[f] || 'not used'), ' ',
-      h('button', { class: 'small', title: 'take it out of this browser', onclick: async () => { try { S.info = await api('webroms', { remove: [f] }); render(); } catch (e) { toast(e.message); } } }, 'Remove')))) :
-      h('p', { class: 'muted' }, 'No ROM files yet. Add your own dumps of the Japanese P1, the Japanese P2 or the retail English P1.'),
-    h('div', { class: 'tools' }, h('button', { class: 'primary', id: 'web-rom-add', onclick: () => inp.click() }, 'Add ROM files…'), inp));
-}
-
-function newCharTools(c) {           // name, starting point, remove: for characters 12-13
+function newCharTools(c) {           // name, starting point, remove: for characters 12-15
   if (!c.isNew) return null;
   const name = h('input', { value: c.name, maxlength: 16, style: 'width:120px', 'aria-label': 'name' });
   name.onchange = () => setNewChar(c.id, sp => { sp.name = name.value.trim() || `NEW${c.id - 11}`; });
-  return h('div', { class: 'tools', id: 'newchar' }, 'Name ', name, h('span', { class: 'sep' }), 'starts as a copy of ',
-    h('select', { 'aria-label': 'copy of', onchange: e => { setNewChar(c.id, sp => { sp.copy_of = Number(e.target.value); delete sp.frames; delete sp.settings; }); render(); } },
+  return h('div', { class: 'tools', id: 'newchar' }, eggEditor(c.id), 'Name ', name, h('span', { class: 'sep' }), 'starts as a copy of ',
+    h('select', { 'aria-label': 'copy of', onchange: e => { artEdit(()=>{ setNewChar(c.id, sp => { sp.copy_of = Number(e.target.value); delete sp.frames; delete sp.settings; });
+      if(!useVariant(c.id) && S.project.links) delete S.project.links[hexId(c.id)]; }); render(); } },
       S.roster.map(r => h('option', { value: r.id, selected: r.id === c.copy_of }, `${hexId(r.id)} ${r.name}`))),
     h('span', { class: 'muted' }, ' (its poses, settings and moves)'), h('span', { class: 'sep' }),
-    h('button', { id: 'blank-tiles', title: 'every pose empty: draw them one at a time', onclick: () => { if (!confirm(`Start ${c.name} from blank tiles? Its drawings go.`)) return; setNewChar(c.id, sp => { sp.frames = charInfo(c.id).frames.map(() => Array(16).fill('.'.repeat(16))); }); S.pose = 0; render(); } }, 'Blank tiles'),
+    h('button', { id: 'blank-tiles', title: 'every pose empty: draw them one at a time', onclick: () => { if (!confirm(`Start ${c.name} from blank tiles? Its drawings go.`)) return; setFrames(c.id, charInfo(c.id).frames.map(() => Array(16).fill('.'.repeat(16)))); S.pose = 0; render(); } }, 'Blank tiles'),
     h('button', { id: 'fill-empty', title: 'poses not drawn yet show your first drawn pose, so the pet never disappears', onclick: () => {
       const f = framesOf(c.id); const first = f.find(x => x.join('').includes('#')); if (!first) return toast('draw one pose first');
-      setNewChar(c.id, sp => { sp.frames = f.map(x => x.join('').includes('#') ? x : first.slice()); }); render(); } }, 'Fill empty poses'),
+      setFrames(c.id, f.map(x => x.join('').includes('#') ? x : first.slice())); render(); } }, 'Fill empty poses'),
     h('span', { class: 'sep' }), perEggTool(c),
-    h('button', { onclick: () => { if (!confirm(`Remove ${c.name}?`)) return; setNewChar(c.id, (sp, all) => { delete all[hexId(c.id)]; }); S.char = 1; S.step = 'character'; render(); } }, 'Remove this character'));
+    h('button', { onclick: () => { if (!confirm(`Remove slot ${hexId(c.id)} from both eggs?`)) return; artEdit(()=>setNewChar(c.id, (sp, all) => { delete all[hexId(c.id)]; })); S.char = 1; S.step = 'character'; render(); } }, variantSpec(c.id) ? 'Remove both characters' : 'Remove this character'));
 }
-function perEggTool(c) {             // two eggs: where the evolution table gives this character, egg B can get the other new one
-  const eggs = S.project.modules.some(m => m.use === 'two_eggs' || m.use === 'p2_two_eggs');
-  const other = NEWCH.find(k => k !== c.id && newSpec(k));
-  if (!eggs || other == null) return null;
+function perEggTool(c) {             // two eggs: where the evolution table gives this character, egg B can get another character
+  const eggs = S.project.modules.some(m => m.use === 'eggs' || m.use === 'two_eggs' || m.use === 'p2_two_eggs');
+  const others = NEWCH.filter(k => k !== c.id && newSpec(k));
+  if (!eggs || !others.length) return null;
   const pe = mod('roster')?.params?.per_egg?.B || {};
-  return h('label', { id: 'peregg' }, 'in egg B ', h('select', { 'aria-label': 'in egg B', onchange: e => {
+  return h('label', { id: 'peregg' }, 'Egg B outcome ', h('select', { 'aria-label': 'in egg B', onchange: e => {
     commit(p => { const m = p.modules.find(x => x.use === 'roster'); m.params.per_egg = m.params.per_egg || {}; const B = m.params.per_egg.B = m.params.per_egg.B || {};
-      if (e.target.value === 'same') delete B[hexId(c.id)]; else B[hexId(c.id)] = hexId(other);
+      if (e.target.value === 'same') delete B[hexId(c.id)]; else B[hexId(c.id)] = e.target.value;
       if (!Object.keys(B).length) delete m.params.per_egg.B; if (!Object.keys(m.params.per_egg).length) delete m.params.per_egg; }, true); render(); } },
-    h('option', { value: 'same', selected: !pe[hexId(c.id)] }, `${c.name} too`),
-    h('option', { value: 'other', selected: pe[hexId(c.id)] === hexId(other) }, `${charInfo(other).name} instead`)));
+    h('option', { value: 'same', selected: !pe[hexId(c.id)] }, `${eggCharacterName(c.id,"B")} (same slot)`),
+    ...others.map(other => h('option', { value: hexId(other), selected: pe[hexId(c.id)] === hexId(other) }, `${eggCharacterName(other,"B")} instead`))));
 }
 function drawView(beginner) {
   const c = charInfo(S.char); const frames = framesOf(S.char).map(f => f.slice());
@@ -513,17 +616,19 @@ function drawView(beginner) {
   const paint = e => {
     const [x, y] = at(e); if (x < 0 || y < y0 || x > 15 || y >= y1) return;
     if (paintVal === null) paintVal = S.tool === 'erase' || e.button === 2 ? '.' : (S.tool === 'toggle' ? (work[y][x] === '#' ? '.' : '#') : '#');
-    work[y][x] = paintVal; paintLcd(big, work.map(r => r.join('')), SCALE); shade();
+    if(work[y][x]===paintVal) return;
+    work[y][x] = paintVal; showStroke(work.map(row=>row.join(''))); paintLcd(big, work.map(r => r.join('')), SCALE); shade();
   };
   big.addEventListener('contextmenu', e => e.preventDefault());
   big.addEventListener('pointerdown', e => { down = true; paintVal = null; big.setPointerCapture(e.pointerId); paint(e); });
   big.addEventListener('pointermove', e => { if (down) paint(e); });
+  big.addEventListener('pointercancel',()=>{down=false; render();});
   big.addEventListener('pointerup', () => { if (!down) return; down = false; const f = framesOf(S.char).map(x => x.slice()); f[S.pose] = work.map(r => r.join('')); setFrames(S.char, f); render(); });
   // tools change only the chosen half (rows y0..y1); shifting up / down rolls within it
   const op = fn => () => { const f = framesOf(S.char).map(x => x.slice()); const part = f[S.pose].slice(y0, y1); const done = fn(part);
     f[S.pose] = f[S.pose].slice(0, y0).concat(done, f[S.pose].slice(y1)); setFrames(S.char, f); render(); };
-  const tool = (k, t) => h('button', { class: S.tool === k ? 'on' : '', onclick: () => { S.tool = k; render(); } }, t);
-  const halfBtn = (k, t) => h('button', { class: S.half === k ? 'on' : '', id: 'half-' + k, onclick: () => { S.half = k; render(); } }, t);
+  const tool = (k, t) => h('button', { 'aria-pressed':String(S.tool===k), class: S.tool === k ? 'on' : '', onclick: () => { S.tool = k; render(); } }, t);
+  const halfBtn = (k, t) => h('button', { 'aria-pressed':String(S.half===k), class: S.half === k ? 'on' : '', id: 'half-' + k, onclick: () => { S.half = k; render(); } }, t);
   const stockF = c.frames;
   const blank = Array(y1 - y0).fill('.'.repeat(16));
   const putPose = rows => { const f = framesOf(S.char).map(x => x.slice()); f[S.pose] = rows; setFrames(S.char, f); render(); };
@@ -532,62 +637,202 @@ function drawView(beginner) {
     sheet: fr => { const n = frames.length; if (S.char < 12 && fr.length !== n) { toast(`the picture has ${fr.length} poses; ${c.name} has ${n}`); return; }
       setFrames(S.char, fr); render(); toast(`${fr.length} poses placed`); } });
   return [h('h2', {}, beginner ? `Draw ${c.name}` : `Graphics: ${c.name}`), newCharTools(c),
-    h('p', { class: 'lead' }, 'Click or drag to draw; right-click (or the eraser) to erase. Each pose is 16 × 16 dots: a top half and a bottom half. The game picks the pose; this changes how it looks. Paste (Ctrl+V) or drop a picture to place it: one pose, a half, or every pose at once.'),
-    h('div', { class: 'row' },
-      h('div', {}, big,
-        h('div', { class: 'tools' }, 'Work on ', halfBtn('whole', 'Whole pose'), halfBtn('top', 'Top half'), halfBtn('bottom', 'Bottom half'),
-          S.half !== 'whole' ? h('button', { id: 'pick-half', onclick: () => pickHalf(S.half).then(v => { if (!v) return;
-            if (v.src.c === S.char && v.src.pose === S.pose) { toast('That is this half itself.'); return; }
-            const f = framesOf(S.char).map(x => x.slice()); f[S.pose] = withHalf(f[S.pose], S.half, v.rows);
-            setLink(S.char, S.pose, S.half, v.src); setFrames(S.char, f); render(); toast(`Linked to ${v.who}: it uses that half's space in the ROM.`); }) }, `Use a ${S.half} half from a character…`) : null),
+    h('p', { class: 'lead' }, 'Drag to draw. Use the eraser or right-click to clear pixels. Paste or drop an image to import it.'),
+    h('div', { class: 'paint-layout' },
+      h('div', {class:'paint-studio panel'},
+        h('div',{class:'tools brush-tools'},tool('draw','Pencil'),tool('erase','Eraser'),tool('toggle','Toggle'),h('span',{class:'muted'},'16 × 16')),
+        h('div',{class:'pixel-board'},big),
+        h('div', { class: 'tools half-tools' }, halfBtn('whole', 'Whole pose'), halfBtn('top', 'Top half'), halfBtn('bottom', 'Bottom half'),
+          S.half !== 'whole' ? h('button', { id: 'pick-half', onclick: () => pickHalf(S.half) }, `Use a ${S.half} half from a character…`) : null),
         linkLine(),
-        h('div', { class: 'tools' }, tool('draw', 'Pencil'), tool('erase', 'Eraser'), tool('toggle', 'Flip a dot'),
-          h('span', { class: 'sep' }),
+        h('div', { class: 'tools move-tools' },
           h('button', { onclick: op(f => f.map(r => r.split('').reverse().join(''))) }, 'Mirror'),
           h('button', { onclick: op(f => f.map(r => r.replace(/[#.]/g, ch => ch === '#' ? '.' : '#'))) }, 'Invert'),
           h('button', { onclick: op(f => f.map(r => r.slice(1) + r[0])) }, '←'), h('button', { onclick: op(f => f.map(r => r[15] + r.slice(0, 15))) }, '→'),
           h('button', { onclick: op(f => f.slice(1).concat([f[0]])) }, '↑'), h('button', { onclick: op(f => [f[f.length - 1]].concat(f.slice(0, f.length - 1))) }, '↓'),
           h('button', { onclick: op(() => blank.slice()) }, 'Clear'),
           h('button', { onclick: op(() => stockF[S.pose].slice(y0, y1)), title: 'Back to the original' }, 'Original')),
-        h('div', { class: 'poses' }, frames.map((f, i) => h('div', { class: 'p' + (i === S.pose ? ' on' : '') + (f.join() !== (stockF[i] || []).join() ? ' edited' : '') + (f.join('').includes('#') ? '' : ' empty'), title: `pose ${i}`, onclick: () => { S.pose = i; render(); } }, lcdCanvas(f, 3)))),
+        h('h3',{},'Poses'), h('div', { class: 'poses' }, frames.map((f, i) => h('div', { class: 'p' + (i === S.pose ? ' on' : '') + (f.join() !== (stockF[i] || []).join() ? ' edited' : '') + (f.join('').includes('#') ? '' : ' empty'), title: `pose ${i}`, onclick: () => { S.pose = i; render(); } }, lcdCanvas(f, 3)))),
         h('div', { class: 'tools' },
-          h('button', { onclick: () => { if (S.pose > 0) { const f = framesOf(S.char).map(x => x.slice()); f[S.pose] = f[S.pose - 1].slice(); setFrames(S.char, f); render(); } } }, 'Copy the pose before'),
-          h('button', { onclick: () => { setFrames(S.char, stockF.map(x => x.slice())); render(); } }, 'All poses back to the original')),
+          h('button', { disabled:S.pose===0, onclick: () => { if (S.pose > 0) { const f = framesOf(S.char).map(x => x.slice()); f[S.pose] = f[S.pose - 1].slice(); setFrames(S.char, f); render(); } } }, 'Copy previous pose'),
+          h('button', { onclick: () => { setFrames(S.char, stockF.map(x => x.slice())); render(); } }, 'Reset all poses')),
         h('div', { class: 'tools' },
-          h('button', { id: 'save-image', title: 'Every pose in one picture, to keep or to draw on elsewhere', onclick: () => saveCharImage(c.name, framesOf(S.char)) }, 'Save as image'),
-          h('label', { class: 'button', title: 'A picture saved with "Save as image" (or laid out the same way)' }, 'Load from image',
+          h('label', { class: 'button', title: 'Load a local pose sheet' }, 'Load from image',
             h('input', { type: 'file', id: 'load-image', accept: 'image/png,image/*', style: 'display:none', onchange: e => loadCharImage(e.target.files[0], frames.length).then(fr => { if (fr) { setFrames(S.char, fr); render(); toast(`${fr.length} poses loaded`); } }) })))),
-      h('div', { class: 'panel' }, h('div', { class: 'muted' }, 'On the screen'), lcdScreen(frames[S.pose]),
-        h('div', { class: 'muted', style: 'margin-top:10px;font-size:12px;max-width:260px' }, 'Halves that look the same, or are mirror images, share space in the ROM, also with other characters: "Use a half from a character" pools them. A blank half needs none. If a drawing does not fit, the build says how many tiles are over.'))),
-    beginner ? h('div', { class: 'tools', style: 'margin-top:20px' }, h('button', { onclick: () => { S.step = 'character'; render(); } }, '← Characters'), h('button', { class: 'primary', onclick: () => { S.step = 'behaviour'; render(); } }, 'Next: behaviour →')) : null];
+      h('div', { class: 'panel art-panel' }, h('div', { class: 'muted' }, 'LCD preview'), lcdScreen(frames[S.pose]),
+        studioSection('tiles','Tile use and links',artPanel()))),
+    beginner ? h('div', { class: 'tools', style: 'margin-top:20px' }, h('button', { onclick: () => { S.step = 'character'; render(); } }, '← Characters'), h('button', { class: 'primary', onclick: () => { S.step = 'behaviour'; render(); } }, 'Edit behavior →')) : null];
 }
 function linkLine() {
   const parts = ['top', 'bottom'].map(half => { const L = linkOf(S.char, S.pose, half); if (!L) return null;
-    return h('div', { class: 'linkline', 'data-half': half }, `🔗 ${half === 'top' ? 'Top' : 'Bottom'} half: linked to ${charName(L.c)}, pose ${L.pose}${L.mirror ? ' (mirrored)' : ''}: it uses that half's space in the ROM, none of its own. `,
+    return h('div', { class: 'linkline', 'data-half': half }, `🔗 ${half === 'top' ? 'Top' : 'Bottom'} half: linked to ${charName(L.c)}, pose ${L.pose}${L.mirror ? ' (mirrored)' : ''}. `,
       h('button', { class: 'small', onclick: () => { setLink(S.char, S.pose, half, null); render(); toast('Unlinked: it is your own drawing now (it keeps the same dots until you draw).'); } }, 'Unlink')); }).filter(Boolean);
   return parts.length ? h('div', { id: 'link-line' }, ...parts) : null;
 }
-// every distinct top or bottom half the characters use now (mirror images count once): pick one to reuse
+// Visual matches are available during a stroke. Only a completed build knows
+// whether two visually identical halves occupy the same physical ROM address.
+function artOptions(which, current, exactOnly=false) {
+  const blocked=halfKey(S.char,S.pose,which), options=[];
+  for (const ch of allChars()) framesOf(ch.id).forEach((frame,pose)=>{
+    for(const half of ['top','bottom']){
+      const id=halfKey(ch.id,pose,half);
+      if(id===blocked) continue;
+      const original=halfRows(frame,half);
+      if(!original.join('').includes('#')) continue;
+      const reverse=mirrorRows(original);
+      for(const mirror of [false,true]){
+        const rows=mirror?reverse:original;
+        if(mirror && rows.join()===original.join()) continue;
+        let diff=0;
+        for(let y=0;y<8;y++) for(let x=0;x<16;x++) if(rows[y][x]!==current[y][x]) diff++;
+        if(exactOnly && diff) continue;
+        const src={c:ch.id,pose,half,mirror};
+        const allowed=!!resolveHalf(src,blocked);
+        const who=ch.name+' · '+pose+' '+half+(mirror?' · mirrored':'');
+        options.push({src,id,rows,who,diff,allowed});
+      }
+    }
+  });
+  return options.sort((a,b)=>a.diff-b.diff || Number(b.allowed)-Number(a.allowed) || Number(a.src.mirror)-Number(b.src.mirror));
+}
 function pickHalf(which) {
-  return new Promise(res => {
-    const seen = new Map();
-    for (const ch of allChars()) framesOf(ch.id).forEach((f, i) => {
-      const rows = which === 'top' ? f.slice(0, 8) : f.slice(8, 16); if (!rows.join('').includes('#')) return;
-      const k = rows.join('/'), km = rows.map(r => r.split('').reverse().join('')).join('/');
-      if (!seen.has(k) && !seen.has(km)) seen.set(k, { rows, who: `${ch.name}, pose ${i}`, src: { c: ch.id, pose: i, half: which, mirror: false } });
+  const current=halfRows(framesOf(S.char)[S.pose],which);
+  const options=artOptions(which,current).filter(x=>x.allowed);
+  const grid=h('div',{class:'tile-library'}), preview=h('div',{class:'tile-compare'});
+  let choice=null;
+  const filter=h('select',{'aria-label':'Source character',onchange:populate},
+    h('option',{value:'*'},'All characters'), allChars().map(c=>h('option',{value:c.id},c.name)));
+  const mirrored=h('input',{type:'checkbox',id:'mirror-source',onchange:populate});
+  function choose(v,btn) {
+    choice=v;
+    for(const b of grid.children) b.setAttribute('aria-pressed',String(b===btn));
+    const changes=current.map((row,y)=>[...row].map((dot,x)=>dot===v.rows[y][x]?'.':'#').join(''));
+    const swatch=(label,rows)=>h('div',{},lcdCanvas(rows,6,16,8),h('small',{},label));
+    preview.replaceChildren(swatch('Current',current),swatch('Proposed',v.rows),swatch(v.diff+' changed dots',changes));
+  }
+  function populate(){
+    grid.replaceChildren();
+    const seen=new Set();
+    for(const o of options){
+      if((filter.value!=='*' && o.src.c!==+filter.value) || (mirrored.checked && !o.src.mirror)) continue;
+      const key=o.rows.join()+':'+o.src.c+':'+o.src.mirror;
+      if(seen.has(key)) continue;
+      seen.add(key);
+      const b=h('button',{type:'button',class:'gl half',title:o.who,onclick:()=>choose(o,b)},
+        lcdCanvas(o.rows,3,16,8),h('small',{},o.who),h('b',{},o.diff?o.diff+' dots':'Exact match'));
+      grid.append(b);
+      if(grid.children.length===1) choose(o,b);
+    }
+    if(!grid.children.length){choice=null;preview.textContent='No available halves for this filter.';}
+    grid.scrollTop=0;
+    for(const b of document.querySelectorAll('#dlg-buttons button:not([value="cancel"])')) b.disabled=!choice;
+  }
+  const body=h('div',{},h('h3',{},'Reuse a '+which+' half'),
+    h('div',{class:'tools'},filter,h('label',{},mirrored,' Mirrored only')),
+    preview,grid,h('small',{},S.editEgg==='B'?'Copied halves share ROM space while their dots match.':'Closest drawings first. Link follows future edits. Copy keeps these dots independent. Both can share storage.'));
+  const buttons=[['Cancel','cancel'],['Copy once','copy']];
+  if(S.editEgg!=='B') buttons.push(['Link half','link','primary']);
+  const answer=dialog(body,buttons);
+  populate();
+  answer.then(action=>{
+    if(!choice || !['link','copy'].includes(action)) return;
+    const frames=framesOf(S.char).slice();
+    frames[S.pose]=withHalf(frames[S.pose],which,choice.rows);
+    artEdit(()=>{
+      setLink(S.char,S.pose,which,action==='link'?choice.src:null);
+      setFrames(S.char,frames);
     });
-    let chosen = null;
-    const grid = h('div', { class: 'halves' }, [...seen.values()].map(v => h('div', { class: 'gl half', title: v.who, onclick: () => { chosen = v; $('#dlg').close('ok'); } }, lcdCanvas(v.rows, 3, 16, 8))));
-    dialog(h('div', {}, h('h3', { style: 'margin-top:0' }, `Use a ${which} half`), h('p', { class: 'muted' }, 'The half you pick is linked: it stays the same as that character\'s half and uses its space in the ROM (no room of its own). Hover for whose it is. Drawing on it later makes it your own again.'), grid), [['Cancel', 'no']]).then(() => res(chosen));
+    S.keepScroll=true; render();
   });
 }
-// image layout: one row of poses, 16 x 16 each, a 1-dot gap, drawn 4 times bigger (what `sprites export --scale 4` writes)
-function saveCharImage(name, frames) {
-  const s = 4, c = document.createElement('canvas'); c.width = (frames.length * 17 - 1) * s; c.height = 16 * s;
-  const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000000';
-  frames.forEach((f, i) => f.forEach((r, y) => { for (let x = 0; x < 16; x++) if (r[x] === '#') g.fillRect((i * 17 + x) * s, y * s, s, s); }));
-  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name.replace(/[^A-Za-z0-9 ._-]/g, '').trim() + ' poses.png'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png');
+function tileMap(art) {
+  const byAddress=new Map();
+  for(const [key,v] of Object.entries(art.slots)){
+    if(!v) continue;
+    const [id,i,half]=key.split('/'),c=parseInt(id,16);
+    if(!byAddress.has(v.address)) byAddress.set(v.address,[]);
+    byAddress.get(v.address).push({c,pose:Number(i),half,mirror:v.mirror,kind:v.kind});
+  }
+  const grid=h('div',{class:'tile-atlas'}),list=h('div',{class:'tile-users'});
+  const mine=h('input',{type:'checkbox',checked:true,onchange:draw});
+  const shared=h('input',{type:'checkbox',onchange:draw});
+  const addr=n=>'0x'+n.toString(16).toUpperCase();
+  function select(btn,address,uses){
+    for(const e of grid.children) e.setAttribute('aria-pressed',String(e===btn));
+    list.replaceChildren(h('b',{},addr(address)+' · '+uses[0].kind+' · 16 words'),
+      h('div',{class:'tools'},uses.map(u=>h('button',{type:'button',class:'small',onclick:()=>{
+        $('#dlg').close('jump'); S.editEgg=u.c>15?'B':'A'; S.char=u.c&15; S.pose=u.pose; S.half=u.half; render();
+      }},eggCharacterName(u.c&15,u.c>15?'B':'A')+(u.c>15?' (B)':'')+' · '+u.pose+' '+u.half+(u.mirror?' · flipped':'')))));
+  }
+  function draw(){
+    grid.replaceChildren();list.textContent='No tiles match this filter.';
+    for(const [address,uses] of [...byAddress].sort((a,b)=>a[0]-b[0])){
+      if((mine.checked && !uses.some(u=>u.c===physicalId(S.char))) || (shared.checked && uses.length===1)) continue;
+      const u=uses[0], rows=halfRows(eggFrames(u.c&15,u.c>15?'B':'A')[u.pose],u.half);
+      const b=h('button',{type:'button',onclick:()=>select(b,address,uses)},lcdCanvas(u.mirror?mirrorRows(rows):rows,4,16,8),
+        h('small',{},addr(address)+' ×'+uses.length));
+      grid.append(b);
+      if(grid.children.length===1) select(b,address,uses);
+    }
+  }
+  draw();
+  dialog(h('div',{},h('h3',{},art.unique+' physical character tiles'),
+    h('div',{class:'tools'},h('label',{},mine,' This character'),h('label',{},shared,' Used more than once')),
+    grid,list,h('small',{},'Tiles are shown as stored. Choose a pose to see how the mirror bit affects it.')),[['Close','close']]);
 }
+function artPanel(draft=null){
+  const r=ROOM.busy||draft?null:ROOM.rep, art=r?.art;
+  const frame=draft||framesOf(S.char)[S.pose];
+  const panel=h('div',{id:'art-budget','data-state':draft?'drawing':art?'ready':r?'error':'pending'});
+  panel.append(h('h3',{},'Pose '+S.pose+' · tile use'));
+  for(const half of ['top','bottom']){
+    const rows=halfRows(frame,half), blank=!rows.join('').includes('#');
+    const key=halfKey(physicalId(S.char),S.pose,half);
+    const slot=art?.slots[key];
+    const matches=blank?[]:artOptions(half,rows,true);
+    const same=slot && matches.find(m=>art.slots[halfKey(physicalId(m.src.c),m.src.pose,m.src.half)]?.address===slot.address);
+    const match=same||matches[0];
+    const kind={stock:'Original',replacement:'Replacement',new:'New tile',copy:'Stock copy'};
+    const label=slot ? kind[slot.kind]+(slot.mirror?' · flipped':'') : blank?'Blank · 0 words':match?'Matching dots':'Unique dots';
+    const detail=slot ? '0x'+slot.address.toString(16).toUpperCase().padStart(4,'0')+' · 16 words'+
+      (slot.uses>1?' across '+slot.uses+' halves':'') : '';
+    const note=match?(same?'Shared with ':slot?'Same dots at another address · ':'Matches ')+match.who:'';
+    panel.append(h('div',{class:'art-half','data-part':half},
+      h('div',{},h('small',{},half==='top'?'Top':'Bottom'),lcdCanvas(rows,4,16,8)),
+      h('div',{},h('b',{},label),h('small',{},detail),h('small',{},note),
+        h('button',{class:'small',disabled:!!draft,onclick:()=>pickHalf(half)},'Find a match'))));
+  }
+  const info=h('div',{class:'art-total','aria-live':'polite'});
+  if(art){
+    const occupied=new Set(), owned=new Set();
+    for(const [key,v] of Object.entries(art.slots)) if(v){
+      (key.startsWith(hexId(physicalId(S.char))+'/')?occupied:owned).add(v.address);
+    }
+    const own=[...occupied].filter(a=>!owned.has(a)).length;
+    info.append(h('b',{},'Character '+hexId(S.char)+' · '+occupied.size+(occupied.size===1?' tile':' tiles')),
+      h('small',{},own+' exclusive · '+(occupied.size-own)+' shared with other characters'));
+    if(art.pool) info.append(h('small',{},art.pool.left+' of '+art.pool.pool+' replacement slots free'));
+    if(mod('roster')) info.append(h('small',{},NEWCH.filter(c=>newSpec(c)).map(hexId).join(' + ')+' art · '+16*(art.added+art.copies)+' extra words'),
+      h('small',{},art.added+(art.added===1?' new tile':' new tiles')+' · '+art.copies+(art.copies===1?' stock copy':' stock copies')));
+    info.append(h('b',{},'Free words by bank'),
+      ...(r.areas||[]).map(a=>h('small',{class:'art-bank'},a.title+' · '+a.free+' free · largest run '+a.largest)),
+      h('small',{},'Each unique half uses 16 words. Linked and mirrored halves can share a tile.'),
+      h('button',{class:'small',id:'tile-map',onclick:()=>tileMap(art)},'Browse all tiles'));
+  } else if(r){
+    info.append(h('b',{},'Build blocked'),h('small',{},r.tiles?.error||r.problem?.what||'Check the room panel.'));
+  } else info.textContent=draft?'Release to check ROM placement.':'Checking tile addresses and free space…';
+  panel.append(info,h('small',{class:'muted'},'Replacement tiles use existing slots. Extra art includes copies needed on remapped pages. Free words include code and settings.'));
+  return panel;
+}
+function refreshArt(){
+  const old=$('#art-budget');
+  if(old && old.dataset.state!=='drawing') old.replaceWith(artPanel());
+}
+function showStroke(frame){
+  const old=$('#art-budget');
+  if(old) old.replaceWith(artPanel(frame));
+}
+// image layout: one row of poses, 16 x 16 each, a 1-dot gap, drawn 4 times bigger (what `sprites export --scale 4` writes)
 function loadCharImage(file, want) {
   return new Promise(res => {
     if (!file) return res(null);
@@ -656,15 +901,159 @@ function behindPanel() {
 async function editorData() { if (!S.edData || S.edData.base !== base()) { S.edData = await api('editor?base=' + encodeURIComponent(base())); } return S.edData; }
 
 // ------------------------------------------------------------------ build, export, preview
+// Tiny two-frame LCD illustrations. Only fixed drawing commands enter the SVG.
+function gamePreview(name) {
+  const art = {
+    SLOTS:['Brake three reels','M0 0H31V15H0ZM10 0V15M21 0V15M2 5H7L4 11M13 5H18L15 11','M23 2H28L25 8','M23 5H28L25 11'],
+    '21':['Time your draw','M5 4H10V7H5V11H10M13 5L15 4V11M20 8H24M22 6V10','M27 4H30V11H27ZM27 7H30','M27 5L29 4V11'],
+    BEAM:['Line up the shot','M13 14H19L16 11ZM16 10V8','M3 3H9V6H3Z','M13 3H19V6H13ZM16 7V5'],
+    BOLT:['Match the lock','M20 2H26V6H20ZM22 2V0H24V2','M5 10H10V14H5ZM10 12H15V14','M20 10H25V14H20ZM25 12H30V14'],
+    FISH:['Hook and reel','M2 1H17V7Q17 11 14 8M2 12H6M26 9H30','M18 11L24 8V14ZM24 11L27 9V13Z','M9 9L15 6V12ZM9 9L6 7V11Z'],
+    STACK:['Land each floor','M6 14H24V12H6ZM7 10H22V8H7Z','M1 5H14V3H1Z','M8 5H21V3H8Z'],
+    RUSH:['Dodge traffic','M7 0V16M24 0V16M16 1V4M16 7V10M16 13V15','M10 10H13V14H10ZM19 1H22V5H19Z','M19 10H22V14H19ZM10 5H13V9H10Z'],
+    'HI-LO':['Guess higher or lower','M2 4H7V7H2V11H7M13 10V5H19V10ZM15 7V8M17 7V8','M24 7L27 4L30 7M27 4V11','M24 8L27 11L30 8M27 4V11']
+  };
+  const [caption,base,a,b] = art[name];
+  return h('span',{class:'game-thumb'},h('span',{'aria-hidden':'true',html:
+    '<svg viewBox="-1 -1 34 18" fill="none" stroke="currentColor" shape-rendering="crispEdges">'+
+    '<path d="'+base+'"/><path class="frame-a" d="'+a+'"/><path class="frame-b" d="'+b+'"/></svg>'}),
+    h('span',{},h('b',{},name),h('small',{},caption)));
+}
+
+function vintageCatalogue(model,redo) {
+  const cards = h('div',{class:'game-grid'});
+  const panel = h('div',{class:'secpanel',id:'native-catalogue'},
+    h('h3',{},'Game catalogue · '+model.toUpperCase()),
+    h('p',{},'Keep the original activities. Pick one arcade for the diagnostic space. Changing packs replaces the current arcade and its edits. Character art uses fixed slots.'),
+    cards,h('button',{disabled:!PETS.slots,onclick:()=>{PETS.slots=false;redo();}},'Stock only'),
+    h('p',{class:'hint'},'Sizes include menu hooks. Build checks for conflicts with your edits. Use the editors below to customise a pack.'));
+  const current = PETS.slots;
+  api('pets/catalogue',{model}).then(packs=>{
+    for (const pack of packs) {
+      const active = JSON.stringify(pack.game)===JSON.stringify(current) ||
+        (current==='menu' && pack.names[0]==='SLOTS');
+      cards.append(h('button',{class:'game-card','aria-pressed':String(active),disabled:!!pack.error || active,
+        onclick:()=>{ PETS.slots=pack.game; redo(); }},
+        ...pack.names.map(gamePreview),h('small',{},pack.error || (active?'Installed':'Install')+' · '+pack.words+' words')));
+    }
+  }).catch(e=>cards.textContent=e.message);
+  return panel;
+}
+
+function arcadePicker() {
+  const games = ['SLOTS','21','BEAM','BOLT','FISH','STACK','RUSH'];
+  if (family()==='P1') games.push('HI-LO');
+  const installed = mod('game_menu')?.params?.names?.slice(1) || [];
+  const stock = family()==='P2'?'HI-LO':'GUESS';
+  const boxes = games.map(name=>h('input',{type:'checkbox',value:name,checked:installed.includes(name),onchange:update}));
+  const goals = {};
+  const comparisons = [];
+  const cards = boxes.map(box=>{
+    const name = box.value;
+    const field = name==='FISH'?'catches':name==='STACK'?'floors':null;
+    if (field) {
+      const goal = mod('fish_stack')?.params?.[field] ?? (field==='catches'?5:6);
+      goals[field] = h('select',{'aria-label':field,onchange:update},[3,4,5,6,7,8].map(x=>h('option',{selected:x===goal,value:x},x+' '+field)));
+    }
+    const compare = h('button',{class:'small',onclick:()=>without(name,compare)},'Compare without');
+    comparisons.push(compare);
+    return h('div',{class:'game-card'},h('label',{},box,gamePreview(name)),field && goals[field],compare);
+  });
+  const status = h('p',{}), budget = h('div',{id:'game-budget','aria-live':'polite'});
+  const apply = h('button',{id:'apply-games',class:'primary',onclick:install},'Apply to project');
+  const selected = ()=>boxes.filter(b=>b.checked).map(b=>b.value);
+  const request = names=>({project:S.project,games:names,floors:+goals.floors.value,catches:+goals.catches.value});
+  const cache = new Map();
+  function measure(names) {
+    const data = request(names), key = JSON.stringify(data);
+    if (!cache.has(key)) cache.set(key,api('five/measure',data).catch(e=>{cache.delete(key);throw e;}));
+    return cache.get(key);
+  }
+  let timer, version=0;
+  const free = r=>r.areas.reduce((sum,a)=>sum+a.free,0);
+  async function without(name,button) {
+    const ticket = version;
+    const list = selected();
+    button.textContent='Checking…';
+    try {
+      const [full,less] = await Promise.all([measure(list),measure(list.filter(x=>x!==name))]);
+      if (version!==ticket) return;
+      const delta = less.ok && full.ok ? free(less)-free(full) : null;
+      button.textContent = !less.ok?'Still too large':delta===null?'Fits without '+name:
+        (delta>=0?'Frees '+delta:'Costs '+(-delta))+' words';
+      button.title = less.ok ? less.areas.map(a=>a.area+' · '+a.free+' free').join(' / ') : less.error;
+    } catch(e) { if(version===ticket) button.textContent=e.message; }
+  }
+  function update() {
+    clearTimeout(timer);
+    const ticket=++version, list=selected(), n=list.length;
+    comparisons.forEach((b,i)=>{b.hidden=!boxes[i].checked;b.textContent='Compare without';});
+    goals.floors.disabled=!list.includes('STACK');
+    goals.catches.disabled=!list.includes('FISH');
+    apply.disabled=n>7 || S.building || !!LIVE.sid;
+    status.textContent=n>7?'Choose up to seven extras alongside '+stock+'.':
+      (n+1)+' of 8 games · '+stock+' stays installed. '+(n?'Uses 16 KB and removes the LCD test.':'Keeps the current ROM size and layout modules.');
+    budget.replaceChildren();
+    if (n>7) return;
+    budget.textContent='Checking your project…';
+    timer=setTimeout(async()=>{
+      if (!budget.isConnected) return;
+      try {
+        const r=await measure(list);
+        if(ticket!==version) return;
+        if(!r.ok) {budget.textContent=r.error;apply.disabled=true;return;}
+        budget.replaceChildren(h('strong',{},'Fits · '+free(r)+' words free'),
+          h('div',{class:'game-grid'},r.areas.map((a,i)=>h('div',{},
+            h('small',{},['Bank 0','Bank 1 · lower','Bank 1 · upper'][i]),
+            h('meter',{min:0,max:a.size,value:a.size-a.free,'aria-label':a.title+' used'}),
+            h('small',{},a.free+' free · largest gap '+a.largest)))),
+          ...r.roster.map(t=>h('small',{},t)),
+          r.tiles?.left!=null?h('small',{},r.tiles.left+' replacement tiles free'):document.createTextNode(''));
+      } catch(e) { if(ticket===version) budget.textContent=e.message; }
+    },350);
+  }
+  function preset(names) { boxes.forEach(b=>b.checked=names.includes(b.value));update(); }
+  async function install() {
+    const before=snap(),ticket=version,list=selected();
+    apply.disabled=true;
+    try {
+      const r=await measure(list);
+      if(!r.ok) return toast(r.error,6500);
+      const project=await api('five/select',request(list));
+      if(ticket!==version || before!==snap() || !apply.isConnected) return;
+      commit(p=>{delete p.placement; Object.assign(p,project);});
+      toast('Game selection applied. Undo restores your previous project.');
+    } catch(e) { toast(e.message,6500); }
+    finally { if(ticket===version) apply.disabled=S.building || !!LIVE.sid; }
+  }
+  update();
+  return h('div',{class:'secpanel',id:'arcade-picker'},
+    h('h3',{},'Game catalogue · '+base()),
+    h('p',{},'Keep your character and evolution edits. Choose fewer games to leave room for extra characters C through F. How much fits depends on their poses and shared tiles.'),
+    h('div',{class:'tools'},h('button',{onclick:()=>preset(games.slice(0,7))},'Eight-game preset'),
+      h('button',{onclick:()=>preset(['SLOTS','RUSH'])},'More room for characters'),
+      h('button',{onclick:()=>preset([])},'Stock only')),
+    h('div',{class:'game-grid'},cards),status,budget,
+    h('p',{class:'hint'},'Each comparison rebuilds this selection without one game. Shared code means savings can overlap. Applying removes unchecked games and their edits.'),apply);
+}
+
 function buildView(advanced) {
   const target = S.project.target;
-  const els = [h('h2', {}, advanced ? 'Build & preview' : 'Build and try it'),
+  const els = [h('h2', {}, advanced ? 'Build & preview' : 'Build & play'),
     h('p', { class: 'lead' }, 'Building makes a new ROM from the original and your changes, then checks it. Download it for your emulator.'),
-    h('div', { class: 'field' }, h('label', {}, 'ROM size'), h('select', { onchange: e => commit(p => { p.target = e.target.value; }) },
-      h('option', { value: 'real12', selected: target === 'real12' }, '12 KB: the original size (emulators load it as a P1 / P2)'),
-      h('option', { value: 'emulator16', selected: target === 'emulator16' }, '16 KB: more room (emulators that go by file size may take it for a 16 KB model, such as Angel, Morino or Umino)')), h('span')),
+    h('div', { class: 'build-settings panel' }, h('label', {for:'build-size'}, 'ROM size'), h('select', { id:'build-size', onchange: e => commit(p => { p.target = e.target.value; }) },
+      h('option', { value: 'real12', selected: target === 'real12' }, '12 KB · Original size'),
+      h('option', { value: 'emulator16', selected: target === 'emulator16' }, '16 KB · Expanded')),
+      h('button', { class: 'primary', id: 'btn-build', disabled: S.building, onclick: () => doBuild() }, S.building ? 'Building…' : 'Build ROM')),
+    target==='emulator16'?h('small',{class:'muted'},'If your emulator identifies this as another model, select P1 or P2 manually.'):null,
     advanced ? h('label', { style: 'display:block;margin:6px 0' }, h('input', { type: 'checkbox', checked: S.checkRuns, onchange: e => { S.checkRuns = e.target.checked; } }), ' also play it in the emulator to check it (slower)') : null,
-    h('div', { class: 'tools' }, h('button', { class: 'primary', id: 'btn-build', disabled: S.building, onclick: doBuild }, S.building ? 'Building …' : 'Build')),
+    ['P1','P2'].includes(family()) && !mod('two_eggs') && !mod('p2_two_eggs') ? studioSection('games','Choose games and check available space',arcadePicker()) : null,
+    !S.info.web && ['P1','P2'].includes(family()) ? h('details', { class: 'studio-section' },
+      h('summary', {}, 'Build a separate arcade preset · 16 KB'),
+      h('p', {}, (family() === 'P2' ? 'HI-LO' : 'GUESS') + ', SLOTS, 21, BEAM and BOLT. Seven adds FISH and STACK. Eight adds RUSH. These presets use the selected base without your project edits.'),
+      h('button', { id: 'build-eight', class:'primary', disabled: S.building || !!LIVE.sid, onclick: () => doBuild('eight') }, 'Build eight games'),
+      h('button', { id: 'build-seven', disabled: S.building || !!LIVE.sid, onclick: () => doBuild('seven') }, 'Build seven games'),
+      h('button', { id: 'build-five', disabled: S.building || !!LIVE.sid, onclick: () => doBuild(true) }, 'Build five games')) : null,
     h('div', { id: 'build-out' }, S.build ? buildResult(S.build) : null)];
   if (S.build?.ok) els.push(livePanel(), h('h3', {}, 'Watch a scripted run'), previewControls(), h('div', { id: 'preview-out' }, S.preview ? player(S.preview) : null));
   return els;
@@ -683,17 +1072,29 @@ function makeRoom() {               // the modules that free bank-0 words and ch
 }
 async function playNow() {          // one press from anywhere: build if anything changed since the last build, then play it live
   if (!S.project || S.building) return;
+  if (S.pets) {
+    if (PETS.busy) return;
+    if (!PETS.build) {
+      const action=$('#pets-build');
+      if(!action || action.disabled){toast('Make an edit and check that it fits before building.');return;}
+      return petBuild();
+    }
+    if (LIVE.sid) await liveStop();
+    await liveStart();
+    $('#live-panel')?.scrollIntoView({ block: 'center' });
+    return;
+  }
   if (S.mode === 'advanced') S.tab = 'build'; else S.step = 'export';
   if (LIVE.sid) await liveStop();
   if (!S.build?.ok) { await doBuild(); if (!S.build?.ok) { toast('The build did not go through; see the message on this page.', 6000); return; } }
   await liveStart();
   document.getElementById('live-panel')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
-async function doBuild() {
+async function doBuild(five = false) {
   S.building = true; render();
   try {
     const proj = JSON.parse(JSON.stringify(S.project)); proj.name = proj.name || S.name || 'untitled';
-    const { job } = await api('build', { project: proj, check: S.mode === 'advanced' && S.checkRuns });
+    const { job } = (five === true || five === 'seven' || five === 'eight') ? await api('five/build', {base: base(), seven: five === 'seven', eight: five === 'eight'}) : await api('build', { project: proj, check: S.mode === 'advanced' && S.checkRuns });
     const j = await waitJob(job);
     S.buildJob = job; S.preview = null;
     S.build = j.status === 'done' ? j.result : { ok: false, error: j.error, problem: j.problem };
@@ -701,6 +1102,12 @@ async function doBuild() {
   S.building = false; scheduleRoom(); render();
 }
 function buildResult(b) {
+  if (b.five) return h('div', {class:'note'},privateOrigin(b.origin),
+    h('b', {}, b.five.base + ' · 16 KB · Free words by bank ' + b.five.free.join(' / ')),
+    h('p', {}, 'A moves the arrow, B plays and C leaves. B brakes reels or adds the visible number. In BEAM, A moves and B fires. The star speeds up every three moves. In BOLT, A moves and B turns the key.'),
+    b.five.games.FISH ? h('p', {}, 'SLOTS · Allow one or two symbols after B, occasionally a full turn. C or 15 seconds idle settles the spin and scores it. FISH · B casts, hooks at ! and reels. A eases tension. STACK · B drops, A reverses. Land six floors.') : null,
+    b.five.games.RUSH ? h('p', {}, 'RUSH · A steers left, B steers right. Dodge eight waves of traffic.') : null,
+    h('a', {href:b.rom, download:b.five.base + (b.five.games.RUSH ? '-Eight.bin' : b.five.games.FISH ? '-Seven.bin' : '-Five.bin')}, 'Save private 16 KiB ROM'));
   if (b.problem) return problemPanel(b.problem);
   if (b.error) return h('div', { class: 'note bad' }, h('b', {}, 'The build stopped: '), b.error,
     /Bank 0 is nearly full/.test(b.error) ? h('div', { class: 'tools', style: 'margin-top:8px' }, h('button', { id: 'make-room', class: 'primary', onclick: makeRoom }, 'Free bank-0 room'),
@@ -708,12 +1115,14 @@ function buildResult(b) {
     /full|room|could not place/i.test(b.error) ? fitPanel() : null);
   const errs = (b.findings || []).filter(f => f.severity === 'error'), warns = (b.findings || []).filter(f => f.severity === 'warning');
   return h('div', {},
+    routeWarnings(b.findings),
     h('div', { class: 'note ' + (b.ok ? 'ok' : 'bad') }, b.ok ? h('b', {}, 'Built and checked. ') : h('b', {}, 'Not usable yet: the checks found errors. '),
       b.ok ? (b.fits ? h('span', { class: 'badge ok' }, 'original size (12 KB)') : h('span', { class: 'badge warn' }, '16 KB: uses the extra room')) : null,
       b.ok ? h('div', { class: 'muted', style: 'margin-top:6px' }, `${b.words_changed} words changed · free: ${b.free.bank0} words in the first half, ${b.free.bank1_below_12k + b.free.above_12k} in the second`) : null,
-      b.ok ? h('div', { class: 'tools' }, h('a', { href: b.rom + '&name=' + encodeURIComponent(S.name || 'tamagotchi'), download: '' }, h('button', { class: 'primary' }, 'Download the ROM')),
-        h('a', { href: b.patch, download: '' }, h('button', {}, 'Patch file')), h('a', { href: b.report, download: '' }, h('button', {}, 'Build report')),
-        h('button', { id: 'btn-share-mod', title: 'one file to give to others: the project and a preview, no ROM content', onclick: shareMod }, 'Share as a mod…')) : null),
+      b.ok && b.packing?.layouts > 1 ? h('div', {class:'muted'}, `${b.packing.layouts} layouts checked · ${b.packing.linked_words} linked words · ${b.packing.saved_words} saved over first fit`) : null,
+      b.ok ? h('div', { class: 'tools' }, h('a', { href: b.rom, download: '' }, h('button', { class: 'primary' }, 'Save private ROM')),
+        h('button', { id: 'btn-share-mod', title: 'Create a reference to a built-in preset', onclick: shareMod }, 'Share preset…')) : null),
+    privateOrigin(b.origin), b.rom_map ? romMap(b.rom_map, 'Built ROM', b.inspection) : null,
     (errs.length || warns.length || S.mode === 'advanced') ? findingsTable(b.findings || []) : null,
     S.mode === 'advanced' && b.notes?.length ? h('details', {}, h('summary', {}, `${b.notes.length} notes from the modules`), h('pre', { class: 'mono', style: 'white-space:pre-wrap;font-size:12px' }, b.notes.join('\n'))) : null);
 }
@@ -810,14 +1219,14 @@ function paramsEditor(i) {
 function charactersView() {
   return [h('div', { class: 'cards', style: 'grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-bottom:18px' }, allChars().map(c => h('div', { class: 'card' + (S.char === c.id ? ' on' : '') + (edited(c.id) ? ' edited' : ''), onclick: () => { S.char = c.id; S.pose = 0; render(); } },
     lcdCanvas(framesOf(c.id)[0], 3), h('div', { class: 't', style: 'font-size:12px' }, `${c.id.toString(16).toUpperCase()} ${c.name} `, charBadge(c.id)))),
-    NEWCH.some(k => !newSpec(k)) ? h('div', { class: 'card' + (rosterReason() ? ' off' : ''), id: 'add-char', title: rosterReason() || 'a new character (C or D), reached through the evolution table',
+    NEWCH.some(k => !newSpec(k)) ? h('div', { class: 'card' + (rosterReason() ? ' off' : ''), id: 'add-char', title: rosterReason() || 'a new character (C through F), reached through the evolution table',
       onclick: () => { addNewChar(S.char < 12 ? S.char : 7); render(); } }, h('div', { class: 't', style: 'font-size:22px' }, '+'), h('div', { class: 't', style: 'font-size:12px' }, 'New character')) : null),
     ...drawView(false), ...behaviourView(false)];
 }
 
 function soundView() {
   const sm = mod('sounds'); const prm = sm?.params || { jingles: {}, events: {}, page: 'stock' };
-  const out = [h('h2', {}, 'Sound'), h('p', { class: 'lead' }, 'Each jingle is drawn on a tracker grid: the buzzer’s 8 notes, one column per tick (27 ms), a beat every 4 ticks and a bar every 16. Pick a note length and click, or play the keyboard. Play, pause, repeat and the volume are for listening here (and the .wav): the toy’s buzzer has one loudness.')];
+  const out = [h('h2', {}, 'Sound'), h('p', { class: 'lead' }, 'Each jingle is drawn on a tracker grid: the buzzer’s 8 notes, one column per tick (27 ms), a beat every 4 ticks and a bar every 16. Pick a note length and click, or play the keyboard. Play, pause, repeat and the volume are for listening here: the toy’s buzzer has one loudness.')];
   const box = h('div', {}, h('span', { class: 'spinner' }));
   soundInfo().then(si => {
     const jn = Object.keys(prm.jingles || {});
@@ -907,10 +1316,115 @@ function setupTheme() {
 
 // ------------------------------------------------------------------ start
 (async () => {
-  setupTop();
-  try { S.info = await api('info'); setupTheme(); } catch (e) { $('#view').replaceChildren(h('div', { class: 'note bad' }, 'The app is not answering: ' + e.message)); return; }
+  setupTop(); setupStudio();
+  try { S.info = await api('info'); setupTheme(); $('#btn-lab').disabled=false; $('#btn-workshop').disabled=false; } catch (e) { $('#view').replaceChildren(h('div', { class: 'note bad' }, 'The app is not answering: ' + e.message)); return; }
   render();
-  // the tour, once, on the first run (not in automated browsers, where it would sit over the page; ?tour=1 forces it)
-  const force = /[?&]tour=1/.test(location.search);
-  if (force || !navigator.webdriver) setTimeout(() => tour(force), 500);
+  if (/[?&]tour=1/.test(location.search)) setTimeout(() => tour(true), 500);
 })();
+
+// Rows contain 64 words. Each horizontal rule marks a new 256-word page.
+function romMap(ranges, title, analysis = null) {
+  const colors = {stock:'#45586d', free:'#27c6a2', candidate:'#ffbd55', owned:'#69aaff', game:'#f18ccc', held:'#b498f9'};
+  const labels = {stock:'Original', free:'Allocator free', candidate:'Possible filler', owned:'Edits', game:'Arcade', held:'Reserved'};
+  const hex = n => n.toString(16).toUpperCase().padStart(4,'0');
+  const cells = [], totals = {};
+  for (const range of ranges) {
+    const [start,n,kind] = range;
+    for (let i=start;i<start+n;i++) cells[i] = range;
+    totals[kind] = (totals[kind] || 0) + n;
+  }
+  const detail = h('output', {class:'mono', id:'rom-address','aria-live':'polite'});
+  const banks = h('div',{class:'rom-banks'});
+  const canvases = [];
+  const trace = analysis?.ticks || {}, baseline = analysis?.old || {};
+  const incoming = {}, outgoing = {}, twins = {};
+  for (const [from,to] of analysis?.edges || []) { (incoming[to] ||= []).push(from); outgoing[from]=[to]; }
+  for (const group of analysis?.copies || []) for(const i of group) twins[i]=group;
+  const panel = h('div',{class:'rom-inspect'});
+  const uncertain=new Set();
+  for(const [a,n] of analysis?.unmapped||[]) for(let i=a;i<a+n;i++)uncertain.add(i);
+  const mode=h('select',{'aria-label':'Colour ROM by',onchange:()=>paint()},
+    h('option',{value:'owner'},'Ownership'),h('option',{value:'diff'},'Changed words'),h('option',{value:'unknown'},'No known path'),h('option',{value:'repeat'},'Repeated sequences'),
+    Object.keys(trace).length ? h('option',{value:'ticks'},analysis?.scenario || 'Boot activity · 12 s') : null);
+  const addr=h('input',{placeholder:'hex',size:5,maxLength:4,'aria-label':'Hex word address',
+    onchange:e=>{if(/^[0-9a-f]{1,4}$/i.test(e.target.value))inspect(parseInt(e.target.value,16));}});
+  const controls=analysis ? h('div',{class:'tools'},mode,'Go to',addr,
+    h('span',{class:'muted small'},Object.keys(baseline).length+' changes · '+analysis.copies.length+' repeated six-word patterns · '+analysis.holes.length+' possible gaps · candidate words '+analysis.before+' → '+analysis.holes.reduce((n,h)=>n+h[1],0))) : null;
+  let current = 0;
+  function inspect(i) {
+    if (!cells[i]) return;
+    current = i;
+    const [a,n,,name] = cells[i];
+    detail.textContent = '0x'+hex(i)+' · byte 0x'+hex(i*2)+' · '+name+' · '+hex(a)+'–'+hex(a+n-1)+' ('+n+' words)';
+    const related = [...(incoming[i]||[]),...(outgoing[i]||[])];
+    if(analysis){
+      if(document.activeElement!==addr)addr.value=hex(i);
+      const links=(label,items=[])=>items.length?h('div',{class:'tools'},label,items.slice(0,12).map(v=>h('button',{class:'small',onclick:()=>inspect(v)},hex(v)))):null;
+      panel.replaceChildren(h('div',{class:'mono'},(baseline[i]?baseline[i]+' → ':'')+analysis.code[i]+
+        (mode.value==='ticks'?' · '+(trace[i]||0)+' clock ticks':'')),
+        ...[links('From',incoming[i]),links('To',outgoing[i]),links('Same next six words',twins[i]?.filter(v=>v!==i))].filter(Boolean));
+    }
+    canvases.forEach(({canvas,base,pixels}) => {
+      const ctx = canvas.getContext('2d');
+      ctx.putImageData(pixels,0,0);
+      ctx.strokeStyle='#57e9f4';ctx.lineWidth=1;
+      for(const j of related)if(j>=base && j<base+4096)ctx.strokeRect(j%64*8+.5,Math.floor((j-base)/64)*8+.5,7,7);
+      if (i<base || i>=base+4096) return;
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+      ctx.strokeRect(i%64*8+1,Math.floor((i-base)/64)*8+1,6,6);
+    });
+  }
+  for (let base=0;base<cells.length;base+=4096) {
+    const size=Math.min(4096,cells.length-base);
+    const name='Bank '+base/4096;
+    const canvas=h('canvas',{width:512,height:size/8,tabindex:0,'aria-label':name+' ROM map. Use arrows to move by word or row.',
+      onkeydown:e=>{
+        const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-64,ArrowDown:64}[e.key];
+        if(step){ e.preventDefault(); e.stopPropagation(); inspect(current+step); }
+      },onfocus:()=>{ if(current<base || current>=base+size) inspect(base); }});
+    const point=e=>{
+      const r=canvas.getBoundingClientRect();
+      inspect(base+Math.floor((e.clientX-r.left)*64/r.width)+64*Math.floor((e.clientY-r.top)*size/64/r.height));
+    };
+    canvas.addEventListener('pointermove',point);
+    canvas.addEventListener('click',point);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#142131'; ctx.fillRect(0,0,512,canvas.height);
+    let spare=0, longest=0, run=0;
+    for(let j=0;j<size;j++){
+      const kind=cells[base+j][2];
+      ctx.fillStyle=colors[kind];
+      ctx.fillRect(j%64*8,Math.floor(j/64)*8,7,j%256>=192?6:7);
+      if(j%256===0) run=0;
+      if(kind==='free'||kind==='candidate'){ spare++; longest=Math.max(longest,++run); }
+      else run=0;
+    }
+    canvases.push({canvas,base,pixels:ctx.getImageData(0,0,512,canvas.height)});
+    banks.append(h('div',{},h('b',{},name+' · '+hex(base)+'–'+hex(base+size-1)),
+      h('div',{class:'muted small'},spare+(totals.candidate?' possible':' free')+' · largest within a page '+longest),canvas));
+  }
+  function paint(){
+    const peak=Math.log1p(Math.max(1,...Object.values(trace)));
+    for (const item of canvases){
+      const {canvas,base}=item,ctx=canvas.getContext('2d');
+      for(let j=0;j<canvas.height*8;j++){
+        const i=base+j;
+        ctx.fillStyle=mode.value==='unknown'?(uncertain.has(i)?'#f2bf55':'#334556'):
+          mode.value==='repeat'?(twins[i]?'#bc94ee':'#334556'):
+          mode.value==='diff'?(baseline[i]?'#ff8eb6':'#334556'):
+          mode.value==='ticks'?(trace[i]?'hsl('+Math.round(186-164*Math.log1p(trace[i])/peak)+' 85% 60%)':'#334556'):colors[cells[i][2]];
+        ctx.fillRect(j%64*8,Math.floor(j/64)*8,7,j%256>=192?6:7);
+      }
+      item.pixels=ctx.getImageData(0,0,512,canvas.height);
+    }
+    inspect(current);
+  }
+  const jumps=h('select',{'aria-label':'Inspect a ROM region',onchange:e=>inspect(Number(e.target.value))},
+    h('option',{value:0},'Jump to region…'),ranges.filter(r=>r[2]!=='stock').map(([a,n,,name])=>h('option',{value:a},hex(a)+' · '+name+' ('+n+')')));
+  inspect((ranges.find(r=>r[2]==="game"||r[2]==="owned")||ranges[0])[0]);
+  return h('details',{class:'secpanel rom-map'},h('summary',{},'ROM map · '+title+' · '+cells.length.toLocaleString()+' words'),
+    h('div',{class:'tools'},Object.entries(totals).map(([k,n])=>h('span',{},h('i',{style:'background:'+colors[k]}),labels[k]+' '+n))),
+    h('p',{class:'muted small'},'Each square is one word. Four rows make a page. Hover, tap or use the arrow keys.'+
+      (totals.candidate?' Amber gaps may still be used by indirect jumps. The allocator leaves them alone.':'')),
+    controls,jumps,detail,panel,banks,analysis?h('p',{class:'muted small'},'Cyan outlines show direct references. Indirect jumps may also reach a word. Activity shows time spent at each address, from blue to orange. Gold marks runs of six or more words with no direct path from startup, interrupt vectors or observed execution. Purple marks repeated sequences. These are research leads only. Previews show original instructions until built.'):null);
+}

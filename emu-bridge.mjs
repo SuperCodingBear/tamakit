@@ -2,7 +2,7 @@
 // env) instead of starting a program. The ROM is read from Pyodide's file system, the emulator runs on an in-memory
 // file system, and the files it writes (frames or RAM, PC histogram, sound log) are copied back where argv / env say.
 import { WASI, File, OpenFile, ConsoleStdout, PreopenDirectory } from './wasi/index.js';
-const OUTS = ['PCHIST', 'SNDLOG', 'COV', 'WHIST'];
+const OUTS = ['TK_FETCH', 'PCHIST', 'SNDLOG', 'COV', 'WHIST'];
 export function makeEmu(module, pyodide) {
   return function tamakitEmu(argvJson, envJson) {
     const argv = JSON.parse(argvJson), env = JSON.parse(envJson), FS = pyodide.FS;
