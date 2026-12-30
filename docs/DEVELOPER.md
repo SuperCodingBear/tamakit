@@ -38,3 +38,5 @@ python3 -m tools.repack "$TAMAKIT_ROMS" /path/to/new-copy.zip
 Browser tests use Node, Playwright and Chromium on a disposable local profile. Run tests/browser.cjs and tests/branches.cjs with the browser launcher's local URL as their argument. Run tests/workshop.cjs against either launcher. Run tests/share_ui.cjs and tests/studio.cjs against a disposable native workspace with all seven inputs. Growth Lab distinguishes recorded decisions from controlled probes.
 
 The checks verify package integrity and screen for known matches. They cannot establish authorship or detect every possible transformation.
+
+See the [public release checklist](RELEASE.md) before packaging or pushing a release.

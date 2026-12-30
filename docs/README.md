@@ -21,4 +21,4 @@
 
 ## Development
 
-[Source and tests](DEVELOPER.md) · [Projects and allocation](PROJECT_FORMAT.md) · [Validation](VALIDATOR.md) · [Release checks](ROADMAP.md)
+[Source and tests](DEVELOPER.md) · [Projects and allocation](PROJECT_FORMAT.md) · [Validation](VALIDATOR.md) · [Release checks](RELEASE.md)
