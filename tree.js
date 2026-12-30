@@ -46,13 +46,6 @@ function setEggLook(x, scene) {
   });
 }
 function eggsPanel() {
-  const two = mod('two_eggs') || mod('p2_two_eggs');
-  if (two) return h('div', { class: 'secpanel', id: 'tree-eggs' }, h('h3', {}, 'Eggs'),
-    h('p', { class: 'muted' }, 'This project already has two eggs: the two editions\' (', two.use, '), egg A and egg B, both hatching the baby. Secrets can still tell them apart ("Which egg it hatched from"). For 2-4 eggs of your own, each with its own baby, take that module out first.'),
-    two.use === 'two_eggs' ? ['A', 'B'].map((x, i) => h('div', { class: 'treerow egg-row', 'data-egg': i }, h('b', {}, `Egg ${x}`), ' looks like ',
-      h('select', { class: 'egg-look', onchange: ev => setEggLook(x, ev.target.value) }, h('option', { value: '', selected: !eggLook(x) }, 'its edition\'s egg'),
-        scnList().map(sc => h('option', { value: sc.name, selected: eggLook(x) === sc.name }, `scene: ${sc.name}`)))))
-      : h('p', { class: 'muted' }, 'Egg pictures of your own do not fit here: the two P2 editions fill the second half of the ROM.'));
   const eggs = eggList(), ids = charIdsAll();
   const row = (e, i) => h('div', { class: 'treerow egg-row', 'data-egg': i },
     h('b', {}, `Egg ${EGG_L[i]}`), ' ',

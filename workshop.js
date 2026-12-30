@@ -72,16 +72,11 @@
       }else{
         const rows=x.frames[pose],art=formCopy(PETS.form_art||PETS.survey.form_art);
         const shape=art.drawing||art;
-        if(key==='umino')shape.forms[j].art=pad(rows,16,8);
-        else if(key==='tamaotch'){
-          if(j===4)art.face=pad(rows,8,8);else shape[j]=pad(rows,8,8);
-        }else{
           const wide=rows.length>shape.length||rows[0].length>shape[0].length;
-          if(wide && (key.startsWith('digi-')||key==='mothra')) next.bank_link=true;
-          const drawing=pad(rows,wide&&next.bank_link?16:shape[0].length,wide&&next.bank_link?16:shape.length);
+          if(wide) next.bank_link=true;
+          const drawing=pad(rows,wide&&next.bank_link?16:shape[0].length,shape.length);
           if(art.drawing)art.drawing=drawing;else next.form_art=drawing;
-        }
-        if(art.drawing||key==='umino'||key==='tamaotch')next.form_art=art;
+        if(art.drawing)next.form_art=art;
       }
       await api('pets/room',next);
       if(project!==S.project)throw Error('The project changed. Try again.');
@@ -187,7 +182,7 @@
       let info='Compile this game with the open project. Check available room before playing.';
       if(!game && S.pets){
         const key=PETS.survey.slots_model;
-        const count=key==='umino'?5:key==='tamaotch'?(PETS.form_art?.face?5:4):1;
+        const count=1;
         for(let i=0;i<count;i++)target.append(opt(i,'Custom form '+(i+1)));
         target.value=String(Math.min(PETS.formIndex||0,count-1));
         info='Use the displayed pose for '+key+'. Settings and other poses stay local.';

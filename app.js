@@ -400,7 +400,7 @@ async function openDialog() {
   };
   const modIn = h('input', { type: 'file', id: 'open-mod-file', accept: '.tkmod,application/json', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(t => { $('#dlg').close('x'); openMod(t); }); } });
   const body = h('div', {}, h('div', { class: 'tools' }, h('button', { id: 'btn-open-mod', hidden: !!S.pets, onclick: () => modIn.click() }, 'Open a mod file (.tkmod)…'), modIn,
-      h('button', { id: 'btn-pets', title: 'Edit a vintage Tamagotchi or Digital Monster', onclick: () => { $('#dlg').close('x'); openPets(); } }, 'Browse virtual pets…')),
+      h('button', { id: 'btn-pets', title: 'Edit a Digital Monster', onclick: () => { $('#dlg').close('x'); openPets(); } }, 'Browse virtual pets…')),
     h('h3', {}, 'Your projects'),
     h('div', { class: 'list' }, r.projects.length ? r.projects.map(p => h('div', { class: 'it', onclick: () => pick('name=' + encodeURIComponent(p.name)) },
       h('b', {}, p.name), ' ', h('span', { class: 'muted' }, `${p.base} · ${new Date(p.modified * 1000).toLocaleString()}`))) : h('div', { class: 'muted' }, 'None saved yet.')),

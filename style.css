@@ -561,9 +561,9 @@ button.model-card:hover{box-shadow:0 4px 16px #553dba10}
 .studio-section>summary{color:var(--ink);font-size:15px}
 .studio-section[open]>summary{margin-bottom:12px}
 .art-panel .studio-section{margin-bottom:0;padding:10px;font-size:14px}
-#mapped-chars .card,#umino-chars .card{cursor:default;font-size:14px}
-#mapped-chars .card:hover,#umino-chars .card:hover{border-color:var(--line)}
-:is(#mapped-chars,#umino-chars) .tools{justify-content:center}
+#mapped-chars .card{cursor:default;font-size:14px}
+#mapped-chars .card:hover{border-color:var(--line)}
+:is(#mapped-chars) .tools{justify-content:center}
 #side .roomhead a{color:var(--accent)}
 #vintage-room{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-bottom:14px}
 #vintage-room>details{margin:0}

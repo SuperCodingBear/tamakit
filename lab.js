@@ -10,11 +10,6 @@ function labActive(){
 function labRoute(k){
  if(k.startsWith('P')) return 'Choose A or B at the egg screen. Use Game for the arcade. Custom adults C–F have separate designs per egg.';
  if(k.startsWith('DIGI'))return 'Press C on Training for the arcade. B trains and the battle icon links. A virtual form uses ID 3 to preserve the link protocol.';
- return {ANGEL:'Hold B through the game intro for the arcade. An evolution to Kodoten during hour 13 selects ID 14.',
- MORINO:'Hold B through the game intro. Both eggs are available. Finish cocoon branch 11 at temperature 12–14 for ID 14.',
- TAMAOTCH:'Press A after the third lesson. B starts the selected lesson. At ID 11, lead in Ad-lib with popularity ≥ 2 and fewer than three mistakes for Encore.',
- UMINO:'Choose the second Chest option. At weight 99, teen evolutions during hours 10–14 select new adults 10–14.',
- MOTHRA:'Press C on Game for the arcade. B plays Guess. Perfect larval care selects a virtual form sharing ID 3.'}[k];
 }
 async function labLoad(k,d,trio=false){
  if(S.building||PETS.busy)return;
@@ -37,26 +32,18 @@ async function labLoad(k,d,trio=false){
  toast('Editable reference loaded. Open Growth Lab to build and compare.',5000);
 }
 function normalCare(k,d){
- const p=k.startsWith('P'),forest=k==='MORINO',byHead=p||forest||k==='ANGEL';
+ const p=k.startsWith('P'),byHead=p;
  const {decisions}=d.care_paths, controlled=d.trio_checks||d.branch_checks;
  const section=h('details',{id:'lab-care-paths'},h('summary',{},'Normal care · '+decisions.length+' decisions observed'));
  const picker=h('select',{id:'lab-care-egg','aria-label':'Normal care egg'},...['A','B'].map(e=>h('option',{value:e},'Egg '+e)));
  const body=h('div',{id:'lab-care-list','aria-live':'polite'});
- const tips={
-   ANGEL:'Setting the clock to noon at startup put the first decision after the baby stage in hour 13. ID 14 appeared on branch 1 and continued to branch 2.',
-   MORINO:'On egg A, the second food helped reach the earlier cocoon. At temperature 7 the pet returned to ID 2. In the next cocoon, on branch 11, temperature 13 produced custom ID 14.',
-   MOTHRA:'With zero care mistakes ID 2 became virtual 16. Playing Guess kept it going through the cocoon to ID 9. Delaying food led to ID 4 in a separate run.',
-   UMINO:'Timed water changes and a status check helped ID 2 survive to the noon decision at weight 99. Skipping the last meals still gave ID 12.',
-   TAMAOTCH:'One successful Acting lesson led to ID 2. From ID 5, Ad-lib gave ID 8 and the regular routine gave ID 13.'
- };
  const tip=p?'After ID 2, keep giving meals, skip discipline and wait for three care mistakes before resuming snacks. At least three of each kind lead to branch 5. Let discipline mistakes reach seven or more by the adult decision.':
-   tips[k]||'With no care mistakes ID 2 became virtual 16, which grew into ID 6. Delaying feeding until one missed call gave native ID 3.'+(k==='DIGI-V3'?' Training 48 times from ID 3 gave ID 5. Without training it became ID 7.':'');
+   'With no care mistakes ID 2 became virtual 16, which grew into ID 6. Delaying feeding until one missed call gave native ID 3.'+(k==='DIGI-V3'?' Training 48 times from ID 3 gave ID 5. Without training it became ID 7.':'');
  const labels={care:'Care mistakes',discipline:'Discipline mistakes',disc:'Discipline mistakes',hour:'Hour',
-  power:'Angel Power tens',a:'Weight tens',b:'Play',candy:'Candy',temp:'Temperature',weight:'Weight',
-  m080:'Water',weight10:'Weight tens',count:'Leo count',justice:'Justice',pop:'Popularity',scores:'Dance / Act / Ad-lib',
+  weight:'Weight',weight10:'Weight tens',
   overfeed:'Overfeeds',sleep:'Wakings'};
  function paint(){
-   const egg=p||forest?picker.value:'';
+   const egg=p?picker.value:'';
    const rows=decisions.filter(r=>r.egg===egg).sort((a,b)=>a.at-b.at||a.index-b.index);
    const seen=new Set(rows.map(r=>r.dst));
    const all=controlled.examples.filter(x=>d.trio_checks?x[2]!=null:x[0]===egg).map(x=>x[d.trio_checks?1:4]);
@@ -66,7 +53,7 @@ function normalCare(k,d){
    const missing=[...new Set(all)].filter(id=>!seen.has(id)).sort(order);
    body.replaceChildren(labText('p','Observed destinations · '+[...seen].sort(order).map(name).join(', '),'lab-ok'),
      labText('p','Still unconfirmed · '+(missing.map(name).join(', ')||'None among the tested destinations'),'muted'),
-     labText('p',forest&&egg==='B'?'The second egg began on branch 5 and reached ID 5 through cocoon branch 14. The ID 14 route was observed on egg A.':tip),
+     labText('p',tip),
      ...(p?[h('div',{class:'lab-friends'},...[
        'Maintain care through the last night.',
        'Leave the lights on for one extra mistake.',
@@ -88,7 +75,7 @@ function normalCare(k,d){
  }
  picker.onchange=paint;
  section.append(labText('p',(d.trio_checks?'Three games + expanded art':p?'Two eggs + five games':'Editable reference')+' · Buttons and ordinary timers from hatch. Rows combine different runs. Times show when each change was first seen. Unconfirmed outcomes may still be possible.'));
- if(p||forest)section.append(h('label',{},'Show results for ',picker));
+ if(p)section.append(h('label',{},'Show results for ',picker));
  paint();
  section.append(body);
  return section;
@@ -99,7 +86,7 @@ function observedRule(k,proof,row){
  return match?[labText('small','Same rule and outcome observed in care','lab-ok lab-confirmed')]:[];
 }
 function referenceBranches(k,proof){
- const p=k.startsWith('P'),forest=k==='MORINO',byBranch=p||forest||k==='ANGEL';
+ const p=k.startsWith('P'),byBranch=p;
  const section=h('details',{id:'lab-branches'},h('summary',{},'Reference evolution · '+proof.examples.length+' emulator replays'));
  const heads=[...new Set(proof.examples.map(row=>row[1]))];
  const select=h('select',{id:'lab-form','aria-label':byBranch?'Starting branch':'Starting form'},
@@ -107,8 +94,8 @@ function referenceBranches(k,proof){
  const eggs=h('select',{id:'lab-egg','aria-label':'Egg'},...['A','B'].map(e=>h('option',{value:e},'Egg '+e)));
  const body=h('div',{'aria-live':'polite',id:'lab-outcomes'});
  const labels={care:'Care mistakes',discipline:'Discipline mistakes',disc:'Discipline mistakes',hour:'Hour',
-  power:'Angel Power tens',a:'Weight tens',b:'Play',candy:'Candy',temp:'Temperature',weight:'Weight',
-  m080:'Water (0x080)',weight10:'Weight tens',count:'Leo count',justice:'Justice'};
+  weight:'Weight',
+  weight10:'Weight tens'};
  const roster=egg=>lab.catalog.models[k].project.modules.find(m=>m.use==='roster').params[egg==='B'?'egg_b_characters':'characters'];
  function paint(){
    const id=Number(select.value);
@@ -122,30 +109,26 @@ function referenceBranches(k,proof){
    }));
  }
  select.onchange=eggs.onchange=paint;
- select.value=String(p?5:forest?11:k==='ANGEL'?1:2);
+ select.value=String(p?5:2);
  eggs.value='A';
  paint();
  section.append(labText('p',proof.cases.toLocaleString()+' CPU input combinations checked. Each row shows a controlled emulator replay of this reference build.'),
    labText('p',p?'Both eggs followed their own growth paths. All five games ran on each of the 15 forms per egg.':
    'BEAM and BOLT ran on '+proof.forms+' forms. The original game was also checked on this build.'));
- if(forest)section.append(labText('p','Both eggs were tested with forced branch starts. Some starts are outside normal play. Temperatures 0 and 15 triggered the death routine in '+proof.lethal+' separate checks.'));
- if(k==='MOTHRA')section.append(labText('p','Virtual 16 shares native ID 3. Adult results include emergence from the cocoon.'));
  const controls=h('div',{class:'tools'},select);
- if(p||forest)controls.append(eggs);
+ if(p)controls.append(eggs);
  section.append(controls,body,labText('small','Examples use accelerated timers. Edited projects can give different results.','muted'));
  return section;
 }
 function branchChecks(k,proof){
- const tama=k==='TAMAOTCH',total=proof.edges.reduce((sum,edge)=>sum+edge[2],0);
+ const total=proof.edges.reduce((sum,edge)=>sum+edge[2],0);
  const section=h('details',{id:'lab-branches'},h('summary',{},'Three-game preset · '+proof.rules+' rules · '+proof.examples.length+' emulator replays'));
  const forms=[...new Set(proof.edges.map(e=>e[0]))];
- const select=h('select',{id:'lab-form','aria-label':'Starting form'},...forms.map(id=>h('option',{value:String(id)},'ID '+id+(id===16?' · virtual':tama&&id===15?' · Encore':''))));
+ const select=h('select',{id:'lab-form','aria-label':'Starting form'},...forms.map(id=>h('option',{value:String(id)},'ID '+id+(id===16?' · virtual':''))));
  const body=h('div',{'aria-live':'polite',id:'lab-outcomes'});
  const desc=inputs=>{
    const parts=[];
    if(inputs.care!=null)parts.push('Care mistakes '+inputs.care);
-   if(inputs.pop!=null)parts.push('Popularity '+inputs.pop);
-   if(inputs.skill!=null)parts.push(['Dancing','Acting','Ad-lib'][inputs.skill]);
    if(inputs.overfeed!=null)parts.push('Overfeeds '+inputs.overfeed);
    if(inputs.sleep!=null)parts.push('Wakings '+inputs.sleep);
    if(inputs.train16!=null||inputs.train1!=null)parts.push('Training '+(16*(inputs.train16||0)+(inputs.train1||0)));
@@ -159,10 +142,10 @@ function branchChecks(k,proof){
       h('div',{class:'lab-branch'},labText('b',id===out?'Stay at '+id:'→ ID '+out),h('span',{},rule==null?'Final form check':'Rule '+(rule+1)+' · '+desc(inputs),...observedRule(k,proof,rows[i])))));
  }
  select.onchange=paint;
- select.value=tama?'11':'16';
+ select.value='16';
  paint();
  section.append(labText('p',total.toLocaleString()+' counter combinations checked on the CPU. The examples below use controlled inputs at evolution. Each row shows one verified outcome.'),
-   labText('p',tama?'All 15 forms completed Dancing, Acting and Ad-lib. Coaching can be required first.':'All 15 forms trained. The 13 battle-ready forms linked after arcade play. Babies 1 and 2 could not link. Virtual ID 16 uses ID 3 in battle.'),
+   labText('p','All 15 forms trained. The 13 battle-ready forms linked after arcade play. Babies 1 and 2 could not link. Virtual ID 16 uses ID 3 in battle.'),
    labText('p','All 15 forms reached nine hits in BEAM, BOLT and DRIFT and returned to care.'),
    h('label',{},'Starting form ',select),body,labText('small','The examples apply to the exact three-game preset. Each starting form has its own rule numbers.','muted'));
  return section;
@@ -191,7 +174,7 @@ async function openLab(preferred){
    if(!d.project)actions.append(labButton('Share '+(d.trio?'three-game':'standard')+' reference','lab-reference',()=>{
       saveReference({format:'tamakit-vintage-reference/2',model:k,sha256:d.original,preset:d.trio?'trio':'standard'});
    }));
-   if(k==='TAMAOTCH'||k.startsWith('DIGI-')){
+   if(k.startsWith('DIGI-')){
      actions.append(labButton('Open 3 games + expanded art','lab-trio',async()=>{
        close();
        try{await labLoad(k,d,true)}catch(e){toast(e.message,8000)}
@@ -301,7 +284,7 @@ async function openLab(preferred){
    const growth=h('section',{class:'lab-card'},labText('h3',run?'Two-game reference lives':'Recorded lives'),labText('p','Decimal IDs · * shared virtual form · hours from boot. Select a route for the readings before each change.','muted'));
    for(const r of d.runs){
     const nodes=r.transitions;
-    const name=r.fork?r.policy+' from '+(r.fork/3600).toFixed(1)+' h':(d.project||k==='MORINO'?'Egg '+r.egg:'Regular care');
+    const name=r.fork?r.policy+' from '+(r.fork/3600).toFixed(1)+' h':(d.project?'Egg '+r.egg:'Regular care');
     const line=h('details',{},h('summary',{},labText('b',name),labText('span',nodes.map(t=>t.id+(t.virtual?'*':'')).join(' → ')),labText('span',(nodes.at(-1).second/3600).toFixed(1)+' h')));
     for(const t of nodes){
       const m={...t.before_change};if(t.care_before!=null)m.care=t.care_before;

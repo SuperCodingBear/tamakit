@@ -167,7 +167,7 @@ function scnMenu(sc, on) {
   });
 }
 
-// how many eggs the project has (eggs module, or the two-edition modules) and their names
+// how many eggs the project has (eggs module) and their names
 const eggCount = () => mod('eggs')?.params?.eggs?.length || (mod('two_eggs') || mod('p2_two_eggs') ? 2 : 1);
 const eggName = x => mod('eggs')?.params?.eggs?.['ABCD'.indexOf(x)]?.name || `egg ${x}`;
 // ---- main-screen backgrounds: the first whose time / special day holds is drawn behind the pet

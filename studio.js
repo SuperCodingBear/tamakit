@@ -304,7 +304,7 @@ function studioView(side,view){
     const contents=guided?beginnerView():advancedView();
     view.replaceChildren(...contents.filter(x=>x!=null));
   }
-  view.querySelectorAll('.cards:not(#mapped-chars,#umino-chars) .card:not(button),.tabs a:not([href]),.petpic,.poses .p').forEach(el=>{
+  view.querySelectorAll('.cards:not(#mapped-chars) .card:not(button),.tabs a:not([href]),.petpic,.poses .p').forEach(el=>{
     el.tabIndex=0;el.setAttribute('role','button');el.dataset.studioKey='';
   });
 }
