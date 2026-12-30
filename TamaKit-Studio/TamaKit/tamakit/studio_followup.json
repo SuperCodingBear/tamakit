@@ -1,0 +1,40 @@
+{
+ "P2J": {
+  "sha256": "71088534daa6b77a92acb629c6696786f9d8f1048ce69a3f79ed0b980412cc8d",
+  "notes": [
+   "With regular care the pet stayed at ID 5 for 100 more hours."
+  ]
+ },
+ "DIGI-V1": {
+  "sha256": "fd1f333ae2b94b6f2cf44dc45c7dfdbc52235081dca41d1e0f8f4fd37775101c",
+  "notes": [
+   "With regular care the pet stayed at ID 6 for 100 more hours.",
+   "15 linked battles registered against a copy of the current pet. Perfect ID 13 appeared after 72.25 h and the save reopened for 60 seconds."
+  ]
+ },
+ "P1J": {
+  "sha256": "61f2d0fff24a6d59e5f017355d82b71eab20f738896751fe2bf8366dace21946",
+  "notes": [
+   "With regular care the pet stayed at ID 5 for 100 more hours.",
+   "In a separate restart test, care stopped for 26 h. A+C and clock inputs produced a fresh ID 1 baby. Its save reopened for 60 seconds."
+  ]
+ },
+ "DIGI-V2": {
+  "sha256": "61a534b8726fb68b73354f3a166a76297a2599c2566e0ab20e4f194154aa9c3d",
+  "notes": [
+   "15 linked battles registered against a copy of the current pet. No Perfect observed through 160 h of subsequent care. The last sampled ID was 6."
+  ]
+ },
+ "DIGI-V3": {
+  "sha256": "52c88d0cd0e20ca939456753949e7c278729037f1a829b81f1b4353c56d040c4",
+  "notes": [
+   "15 linked battles registered against a copy of the current pet. No Perfect observed through 160 h of subsequent care. The last sampled ID was 6."
+  ]
+ },
+ "DIGI-V4": {
+  "sha256": "b6559e8730700bab4bbb6dc4011f2fa77763fe42defa5d846caf7feae2fc8b52",
+  "notes": [
+   "15 linked battles registered against a copy of the current pet. No Perfect observed through 160 h of subsequent care. The last sampled ID was 6."
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "format": "tamakit-scene/1",
+  "title": "BEAM",
+  "about": "A moves your ship right and wraps around. B fires. Line up with the moving target to score. A miss clears the streak. Reach 9 before the counter rolls over. C exits.",
+  "vars": {"ship": 3, "target": 3, "score": 10, "timer": 4},
+  "init": {"target": 1},
+  "draw": [
+    ["sprite", "star", "target", "top"],
+    ["sprite", "ship", "ship", "bottom"],
+    ["digit", "score", 3, "top"]
+  ],
+  "tick": [["inc","timer"],["if","timer","==",0,[["inc","target"]]]],
+  "A": [["inc","ship"]],
+  "B": [["if","ship","==","target",[["inc","score"],["inc","target"]],[["set","score",0]]]]
+}

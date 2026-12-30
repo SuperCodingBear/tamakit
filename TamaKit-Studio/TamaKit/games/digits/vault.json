@@ -1,0 +1,7 @@
+{
+ "format":"tamakit-digits/1",
+ "title":"Vault",
+ "about":"Turn the left and middle dials with A and B. Each dial moves the third by a different amount. Make 777 from 000.",
+ "A":[["add","x",1],["add","z",3]],
+ "B":[["add","y",1],["sub","z",2]]
+}

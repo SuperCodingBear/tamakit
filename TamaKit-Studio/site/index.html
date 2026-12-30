@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TamaKit Studio</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try { const t = localStorage.getItem('tamakit.theme'); if (t && t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body class="library-screen">
+<a class="skip" href="#view">Skip to workspace</a>
+<button id="veil" aria-label="Close navigation" hidden></button>
+<aside id="rail" aria-label="Studio navigation">
+  <div class="brand"><img src="icon.svg" width="38" height="38" alt="">TamaKit<button data-icon="close" aria-label="Close navigation" id="rail-close"></button></div>
+  <nav id="workspace" aria-label="Workspace">
+    <div class="rail-label">Workspace</div>
+    <button id="btn-library" data-icon="library">ROM library</button>
+    <button id="btn-open" data-icon="folder">Open project</button>
+    <button id="btn-workshop" data-icon="wand" disabled>Workshop</button>
+    <button id="btn-lab" data-icon="sprout" disabled>Growth Lab</button>
+  </nav>
+  <nav id="side" aria-label="Project tools"></nav>
+  <div class="rail-end">
+    <button id="btn-help" data-icon="help">Help &amp; guides</button>
+    <button id="btn-settings" data-icon="gear">Settings</button>
+    <div class="version"><span id="studio-version"></span><span><i></i> Local</span></div>
+  </div>
+</aside>
+<main>
+  <header id="top">
+    <button id="rail-open" data-icon="menu" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"></button>
+    <div id="small-brand"><img src="icon.svg" width="28" height="28" alt="">TamaKit</div>
+    <div class="proj">
+      <span id="model-code"></span>
+      <input id="projname" placeholder="Untitled project" aria-label="Project name" title="Project name">
+      <span id="dirty" class="dirty" hidden title="Unsaved changes">Unsaved</span>
+    </div>
+    <div class="actions">
+      <button id="btn-undo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+      <button id="btn-redo" data-icon="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+      <button id="btn-backups" data-icon="history" title="Previous saves" aria-label="Previous saves"></button>
+      <button id="btn-save" data-icon="save" title="Save project (Ctrl+S)">Save</button>
+      <button id="btn-play" class="primary" title="Play (Ctrl+P)">Play</button>
+    </div>
+  </header>
+  <section id="view" tabindex="-1"></section>
+</main>
+<dialog id="preferences">
+  <form method="dialog" class="studio-dialog">
+    <div class="dialog-title"><h2>Settings</h2><button data-icon="close" aria-label="Close"></button></div>
+    <label for="theme">Appearance</label>
+    <select id="theme"><option value="auto">Use device setting</option><option value="light">Light</option><option value="grey">Grey</option><option value="dark">Dark</option></select>
+    <p class="muted">Your ROMs, projects and saved pets stay on this device.</p>
+    <button id="btn-report" data-icon="file">Create support summary</button>
+    <button id="btn-quit" hidden>Quit TamaKit</button>
+  </form>
+</dialog>
+<div id="mode-holder" hidden>
+  <div class="mode" role="group" aria-label="Editor mode">
+    <button id="mode-beginner" class="on">Guided</button><button id="mode-advanced">Advanced</button>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><form method="dialog"><div id="dlg-body"></div><menu id="dlg-buttons"></menu></form></dialog>
+<script src="bridge.js" data-app="editors.js,chart.js,mock.js,secrets.js,tree.js,gfx.js,live.js,tracker.js,scenes.js,faicons.js,icons.js,builder.js,room.js,pets.js,forms.js,translate.js,help.js,studio.js,app.js,lab.js,workshop.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "format":"tamakit-scene/1",
+  "title":"SYNC",
+  "vars":{"dial":3,"pin":3,"wins":10,"beat":4},
+  "init":{"pin":1},
+  "draw":[["sprite","star","pin","top"],["sprite","ship","dial","bottom"],["digit","wins",3,"top"]],
+  "tick":[["inc","beat"],["if","beat","==",0,[["inc","pin"],["dec","dial"]]]],
+  "A":[["dec","dial"]],
+  "B":[["if","dial","==","pin",[["inc","wins"],["dec","pin"]],[["set","wins",0]]]]
+}

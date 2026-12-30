@@ -1,0 +1,122 @@
+{
+ "format": "tamakit-scene/1",
+ "title": "TIDE",
+ "about": "Catch the jellyfish. A swims right. Crossing the right edge pushes the jellyfish ahead too. B dives, then knocks you left. A catch speeds up the next drift. A miss breaks your streak. C exits.",
+ "vars": {
+  "ship": 3,
+  "target": 3,
+  "score": 10,
+  "timer": 4
+ },
+ "init": {
+  "target": 1
+ },
+ "draw": [
+  [
+   "sprite",
+   "star",
+   "target",
+   "top"
+  ],
+  [
+   "sprite",
+   "ship",
+   "ship",
+   "bottom"
+  ],
+  [
+   "digit",
+   "score",
+   3,
+   "top"
+  ]
+ ],
+ "tick": [
+  [
+   "inc",
+   "timer"
+  ],
+  [
+   "if",
+   "timer",
+   "==",
+   0,
+   [
+    [
+     "inc",
+     "target"
+    ]
+   ]
+  ]
+ ],
+ "A": [
+  [
+   "inc",
+   "ship"
+  ],
+  [
+   "if",
+   "ship",
+   "==",
+   0,
+   [
+    [
+     "inc",
+     "target"
+    ]
+   ]
+  ]
+ ],
+ "B": [
+  [
+   "if",
+   "ship",
+   "==",
+   "target",
+   [
+    [
+     "inc",
+     "score"
+    ],
+    [
+     "set",
+     "timer",
+     3
+    ]
+   ],
+   [
+    [
+     "set",
+     "score",
+     0
+    ]
+   ]
+  ],
+  [
+   "dec",
+   "ship"
+  ]
+ ],
+ "pictures": {
+  "star": [
+   "..#..#..",
+   "...##...",
+   "..####..",
+   ".#.##.#.",
+   ".######.",
+   "#.#..#.#",
+   "..#..#..",
+   ".#....#."
+  ],
+  "ship": [
+   "........",
+   "....##..",
+   "....#...",
+   "..####..",
+   ".#.##.##",
+   "#.####.#",
+   "..####..",
+   "........"
+  ]
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "format": "tamakit-scene/1",
+ "title": "KICK",
+ "about": "A moves one lane right. B fires and knocks you one lane right, even on a miss. Hit the star to keep your streak. It jumps right on a hit and moves again on the beat. A miss clears the streak and brings the next jump forward. C exits.",
+ "vars": {
+  "ship": 3,
+  "target": 3,
+  "score": 10,
+  "timer": 4
+ },
+ "init": {
+  "target": 1
+ },
+ "draw": [
+  [
+   "sprite",
+   "star",
+   "target",
+   "top"
+  ],
+  [
+   "sprite",
+   "ship",
+   "ship",
+   "bottom"
+  ],
+  [
+   "digit",
+   "score",
+   3,
+   "top"
+  ]
+ ],
+ "tick": [
+  [
+   "inc",
+   "timer"
+  ],
+  [
+   "if",
+   "timer",
+   "==",
+   0,
+   [
+    [
+     "inc",
+     "target"
+    ]
+   ]
+  ]
+ ],
+ "A": [
+  [
+   "inc",
+   "ship"
+  ]
+ ],
+ "B": [
+  [
+   "if",
+   "ship",
+   "==",
+   "target",
+   [
+    [
+     "inc",
+     "score"
+    ],
+    [
+     "inc",
+     "target"
+    ]
+   ],
+   [
+    [
+     "set",
+     "score",
+     0
+    ],
+    [
+     "set",
+     "timer",
+     3
+    ]
+   ]
+  ],
+  [
+   "inc",
+   "ship"
+  ]
+ ]
+}

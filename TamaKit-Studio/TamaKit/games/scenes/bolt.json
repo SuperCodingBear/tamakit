@@ -1,0 +1,10 @@
+{
+  "format":"tamakit-scene/1",
+  "title":"BOLT",
+  "about":"Slide the lower key left with A. B turns the lock. Match the top marker to advance both the lock and the score. A wrong turn resets the puzzle. C exits.",
+  "vars":{"key":3,"lock":3,"score":10},
+  "init":{"lock":2},
+  "draw":[["sprite","heart","lock","top"],["sprite","skull","key","bottom"],["digit","score",3,"bottom"]],
+  "A":[["dec","key"]],
+  "B":[["if","key","!=","lock",[["reset"]],[["inc","lock"],["inc","score"]]]]
+}

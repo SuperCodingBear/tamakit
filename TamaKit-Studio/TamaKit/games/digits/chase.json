@@ -1,0 +1,9 @@
+{
+ "format":"tamakit-digits/1",
+ "title":"Chase",
+ "about":"Match the spinning middle digit to the left target. B locks a match for a point or costs a point on a miss. Reach 9 to freeze the display. A restarts.",
+ "init":[4,0,0,0],
+ "tick":[["if","z","!=",9,[["add","y",1]]]],
+ "A":[["reset"]],
+ "B":[["if","z","!=",9,[["if","x","==","y",[["add","z",1],["add","x",3]],[["if","z","!=",0,[["sub","z",1]]]]]]]]
+}
