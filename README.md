@@ -2,11 +2,11 @@
 
 Design a pet, change how it grows and build an arcade for it. TamaKit Studio is a free, open-source editor for the original Tamagotchi P1 and P2 and Digital Monster V1–V4. Edit locally and play your build in the included emulator.
 
-**[Open TamaKit Studio 2.15.1 in your browser](https://supercodingbear.github.io/tamakit/)**
+**[Open TamaKit Studio 2.15.2 in your browser](https://supercodingbear.github.io/tamakit/)**
 
 Choose **Add ROMs** to open your own supported original, or start drawing in **Workshop** without a ROM. The editor runs in your browser. Your ROMs and projects stay on your device.
 
-**[Download Studio 2.15.1](https://raw.githubusercontent.com/SuperCodingBear/tamakit/1dc49fe7b4dc66ddbae579d2d60510264e3c3156/2.15.1/TamaKit-Studio-2.15.1.zip) · [Release notes](https://github.com/SuperCodingBear/tamakit/releases/tag/2.15.1) · [SHA-256](https://raw.githubusercontent.com/SuperCodingBear/tamakit/1dc49fe7b4dc66ddbae579d2d60510264e3c3156/2.15.1/TamaKit-Studio-2.15.1.zip.sha256)**
+**[Download Studio 2.15.2](https://raw.githubusercontent.com/SuperCodingBear/tamakit/d56f8348cfa7388a8a5ab35cee01a2f77b092870/2.15.2/TamaKit-Studio-2.15.2.zip) · [Release notes](https://github.com/SuperCodingBear/tamakit/releases/tag/2.15.2) · [SHA-256](https://raw.githubusercontent.com/SuperCodingBear/tamakit/d56f8348cfa7388a8a5ab35cee01a2f77b092870/2.15.2/TamaKit-Studio-2.15.2.zip.sha256)**
 
 ![Studio’s ROM library showing the seven supported editions](docs/studio/library.png)
 
@@ -30,7 +30,7 @@ The download runs offline. Files stay in the browser profile you use. Keep a bac
 
 Use **Save** to keep an editable project. Choose **Build & play** to try it. You can switch between guided and advanced editing on P1 and P2.
 
-[Mobile layout](docs/studio/mobile.png) · [User guide and native setup](https://github.com/SuperCodingBear/tamakit/blob/2.15.1/TamaKit-Studio/README.md) · [Changelog](CHANGELOG.md)
+[Mobile layout](docs/studio/mobile.png) · [User guide and native setup](TamaKit-Studio/README.md) · [Changelog](CHANGELOG.md)
 
 ## Supported originals
 
@@ -54,8 +54,8 @@ Only projects for the seven supported editions can be opened in Studio.
 
 ## Source and credits
 
-For Studio, use the [2.15.1 source tag](https://github.com/SuperCodingBear/tamakit/tree/2.15.1/TamaKit-Studio) or the download above. The root-level editor code and older guides on `main` are for 1.1.1.
+The current [Studio source](TamaKit-Studio/) and [guides](docs/README.md) are on this branch. For the exact files in this release, use the [2.15.2 tag](https://github.com/SuperCodingBear/tamakit/tree/2.15.2).
 
-Studio is made by **Skrunkly** and released under the [GNU GPL v3 or later](LICENSE). The emulator uses [tamalib](https://github.com/jcrona/tamalib) by Jean-Christophe Rona. See the [Studio source](https://github.com/SuperCodingBear/tamakit/tree/2.15.1/TamaKit-Studio), [credits](https://github.com/SuperCodingBear/tamakit/blob/2.15.1/TamaKit-Studio/CREDITS.md) and [third-party notices](https://github.com/SuperCodingBear/tamakit/blob/2.15.1/TamaKit-Studio/site/THIRD_PARTY.md).
+Studio is made by **Skrunkly** and released under the [GNU GPL v3 or later](LICENSE). The emulator uses [tamalib](https://github.com/jcrona/tamalib) by Jean-Christophe Rona. See the [Studio source](TamaKit-Studio), [credits](TamaKit-Studio/CREDITS.md) and [third-party notices](TamaKit-Studio/site/THIRD_PARTY.md).
 
 > I’m Skrunkly, the creator of TamaKit. I’m not affiliated with Bandai. The TamaKit application contains no Bandai code and comes with no ROMs. Please support Bandai by buying their current Tamagotchi products.

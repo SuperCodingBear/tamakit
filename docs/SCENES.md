@@ -1,6 +1,6 @@
 # Scenes
 
-> The public TamaKit loads Bandai's own dumps only: Japanese P1, Japanese P2 and the retail English P1 (docs/EDITIONS.md). Other ROM ids below are code layouts the kit knows.
+> This technical guide covers P1 and P2. See [supported editions](EDITIONS.md).
 
 A scene is a whole screen you design in layers: **Scenes** in the app (Advanced), module `scenes`.
 
@@ -21,15 +21,12 @@ Identical pieces are stored once. Expect up to 64 pieces for a busy 4-frame scen
 ## Format
 ```json
 {"use": "scenes", "params": {"budget": {"small": 8, "medium": 4, "large": 4}, "scenes": [
-  {"name": "ocean", "frames": 4, "hold": 10, "layers": [
+  {"name": "waves", "frames": 4, "hold": 10, "layers": [
     {"name": "waves", "rows": ["..##....", "##..##.."], "x": 0, "y": 0, "move": [1, 0], "wrap": true},
     {"name": "fish", "frames": [[".#..##.."], ["##.####."]], "x": 10, "y": 6, "move": [3, 0], "wrap": true, "opaque": false}]}]}}
 ```
 Each scene is exported as `MG_<name>`, which `game_menu` can list in its "games" list.
 
-## Tested
-- **tests/test_scenes.py:** how layers merge, the budget refusal, and a 4-frame ocean scene with JUMP on P1J. All 4 frames appear on the emulator screen exactly as merged, and B leaves.
-- **tests/test_scenes_ui.py:** the page in headless Chrome, then the built ROM in the emulator.
 
 ## Main screen backgrounds (24 Dec)
 `"backgrounds": [{"scene": "xmas", "special_day": "christmas"}, {"scene": "night", "hours": [20, 6]}, {"scene": "day", "hours": [6, 20]}]`
@@ -63,18 +60,12 @@ Each scene is exported as `MG_<name>`, which `game_menu` can list in its "games"
 `{"use": "clock", "params": {"hours": 24}}` (P1): the clock face shows 0-23 instead of 1-12 with AM / PM.
 - **How:** the 12-hour conversion at 0x05B6 is replaced by a 25-word routine that writes the 24-hour digits into M8 / M9.
 - **The AM / PM mark:** the blank graphic 3F is drawn in its place, because its draw also moves the drawing place on.
-- **Tested:** tests/test_clock.py, on P1J and P1-EN, every hour 0-23 against the stock face's own digits. It still fits 12 KB with no_lcd_test.
+
 - **In the app:** the Scenes page, "Clock".
 - **A scene behind the clock** (`"clock": "<scene>"` in scenes; Scenes page, Clock): the clock screen is the right half of the 64-column screen buffer, shown scrolled. Its caller clears 0x40-0x7F and 0xC0-0xFF, then the face is drawn there. The scene's next frame is drawn at 0x40 at the face's start, and the face is drawn over it. The scene shows where the face leaves the screen empty, because the face redraws whole 4 × 8 blocks of its own area. Tested in tests/test_clock.py: the face is unchanged and the scene's dots show in the gaps.
 - **Moving the time:** `"shift": -2..2` columns. The face's place is the byte loaded into M3A / M3B before each of its three calls, found by pattern on every base, 2 a column. The AM / PM mark and the digits move together.
 - **The time in the bottom half:** `"row": "bottom"`. The time is drawn in the lower 8 rows and the AM / PM mark above it. The seconds bar moves to the top right so the two don't overlap. Only whole halves are possible (ROM_NOTES).
 - **The seconds bar** (the five marks at the bottom right that fill over ten seconds): `"bar": "stock" | "hidden" | [empty, filled]`, each picture 8 rows of 3 dots. They are drawn 3 columns apart.
-- **Which bases:** P1 and P2 for all of these, 24-hour time included: P2's clock face is the same code at the same place, and every hour 0-23 is checked on P2J and P2-EN. Nothing but the 24-hour face takes extra room.
-- **Tested in tests/test_clock.py (16 checks):**
-  - shift on P1J and P1-EN;
-  - the bottom half on P1J, P1-EN, P2J and P2-EN, compared pixel for pixel with the stock face;
-  - a hidden bar on P2J;
-  - own marks on P1J: every place shows one of the two pictures.
 
 ## A picture for each egg (24 Dec)
 An egg background can name the egg it is for: `{"scene": "moon", "egg": "B"}` (`true` = every egg). With the eggs module, the chosen egg's scene is drawn on the egg screen too. Details and tests: docs/EVOLUTION_TREE.md.

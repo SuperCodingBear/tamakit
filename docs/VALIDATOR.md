@@ -1,9 +1,6 @@
-# Validator and diagnostics (M3)
+# Validator and diagnostics
 
-Every `python3 -m tamakit build` runs the **static checks**; a build with errors writes only its diagnostics
-(no ROM) unless `--force` is given. `python3 -m tamakit check PROJECT.json` also plays the build in the emulator
-(**run checks**). Both write `NAME.diagnostics.json`: rule ids, addresses, module names and plain-language
-messages, with no ROM content, so it can be shared when asking for help.
+Use **Build & play** to run the checks on your local build. Keep diagnostics and logs private. The [sharing guide](MODS.md) explains the limited information in a Studio support ZIP.
 
 ## Static checks
 
@@ -44,13 +41,4 @@ computed jumps that the play session reaches.
 | R-HOOK | (poop_sickness) the meal hook was not reached, or the meal stopped counting |
 
 The play session: boot, hatch, a meal and a snack, the game icon, lights off and on, medicine, the toilet, status
-and discipline, on every egg of the build. `--quick` runs only the play session.
-
-## Calibration and tests
-
-- No findings on any of the 7 unchanged bases, even with stock-to-stock branches checked; an unchanged base plays clean.
-- No errors or warnings on any project (both all-in-ones, locked and auto-placed; all 7 Sleep Z fixes).
-- `tests/test_validator.py`: 9 deliberately broken builds (one per rule), each rejected with its rule and message,
-  plus 2 run-time failures the static checks cannot see (a computed jump into empty space, an endless loop).
-- The emulator's older guard messages (`BADGFX`, `TRAP` on any NOP7) are not used: they assumed stock addresses and
-  raised false alarms on two-egg builds. The run checks compare execution with the build's own ledger instead.
+and discipline, on every egg of the build.

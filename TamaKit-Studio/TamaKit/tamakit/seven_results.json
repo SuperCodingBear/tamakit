@@ -1,0 +1,200 @@
+{
+ "DIGI-V1": {
+  "adult": 6,
+  "branches": [],
+  "confirmed": 427050,
+  "first": 426450,
+  "frames": {
+   "first": 173550,
+   "original": 0,
+   "total": 240,
+   "visible": 240
+  },
+  "responses": {
+   "clean": 19,
+   "dark": 6,
+   "meal": 60,
+   "snack": 56
+  },
+  "samples": 1423,
+  "sha256": "97c7454163cdf46cc236802207058ff661c543a0cba095af1ce1b988c7bbab00",
+  "stages": [
+   [
+    450,
+    1,
+    false
+   ],
+   [
+    4350,
+    2,
+    false
+   ],
+   [
+    162750,
+    3,
+    true
+   ],
+   [
+    426450,
+    6,
+    false
+   ]
+  ],
+  "unattended": 94980
+ },
+ "DIGI-V2": {
+  "adult": 6,
+  "branches": [],
+  "confirmed": 406050,
+  "first": 405450,
+  "frames": {
+   "first": 175650,
+   "original": 0,
+   "total": 240,
+   "visible": 240
+  },
+  "responses": {
+   "clean": 19,
+   "dark": 6,
+   "meal": 62,
+   "snack": 58
+  },
+  "samples": 1353,
+  "sha256": "5bc163641ad9e0f71fa7d532e2fc5c66f83f60d93365b38603ab4c3b8b4e2e76",
+  "stages": [
+   [
+    450,
+    1,
+    false
+   ],
+   [
+    3450,
+    2,
+    false
+   ],
+   [
+    132450,
+    3,
+    true
+   ],
+   [
+    405450,
+    6,
+    false
+   ]
+  ],
+  "unattended": 118860
+ },
+ "DIGI-V3": {
+  "adult": 6,
+  "branches": [
+   {
+    "adult": 5,
+    "first": 400650,
+    "fork": 86550,
+    "policy": "trained",
+    "responses": {
+     "clean": 15,
+     "dark": 4,
+     "meal": 41,
+     "snack": 35,
+     "training": 24
+    }
+   },
+   {
+    "adult": 7,
+    "first": 400650,
+    "fork": 86550,
+    "policy": "untrained",
+    "responses": {
+     "clean": 15,
+     "dark": 4,
+     "meal": 41,
+     "snack": 39
+    }
+   }
+  ],
+  "confirmed": 422250,
+  "first": 421650,
+  "frames": {
+   "first": 173250,
+   "original": 0,
+   "total": 240,
+   "visible": 240
+  },
+  "responses": {
+   "clean": 18,
+   "dark": 6,
+   "meal": 63,
+   "snack": 59
+  },
+  "samples": 1407,
+  "sha256": "b5ded1824b55fe9df5081d073800be72d55bb7d5fad6b5807a7e5247e00513f8",
+  "stages": [
+   [
+    450,
+    1,
+    false
+   ],
+   [
+    3750,
+    2,
+    false
+   ],
+   [
+    140850,
+    3,
+    true
+   ],
+   [
+    421650,
+    6,
+    false
+   ]
+  ],
+  "unattended": 101880
+ },
+ "DIGI-V4": {
+  "adult": 6,
+  "branches": [],
+  "confirmed": 376950,
+  "first": 376350,
+  "frames": {
+   "first": 114750,
+   "original": 0,
+   "total": 240,
+   "visible": 240
+  },
+  "responses": {
+   "clean": 18,
+   "dark": 5,
+   "meal": 59,
+   "snack": 57
+  },
+  "samples": 1256,
+  "sha256": "56598ddd6e23b6a0bf9ab16fda1e06ebce13234ebe3a07672fd95ac073ba0dec",
+  "stages": [
+   [
+    450,
+    1,
+    false
+   ],
+   [
+    3450,
+    2,
+    false
+   ],
+   [
+    114750,
+    3,
+    true
+   ],
+   [
+    376350,
+    6,
+    false
+   ]
+  ],
+  "unattended": 142920
+ }
+}

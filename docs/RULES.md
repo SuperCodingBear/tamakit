@@ -14,7 +14,7 @@ Rules let a project change how the game behaves at fixed points of the stock cod
   ]}}
 ```
 
-## Hooks (found on all 7 bases by signature; each checked: no stock branch lands inside the replaced words)
+## Hooks (found on the P1/P2 layouts by signature; each checked: no stock branch lands inside the replaced words)
 
 | Hook | Runs | Site |
 |---|---|---|

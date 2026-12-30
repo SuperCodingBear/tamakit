@@ -1,23 +1,18 @@
-# Data tables (M4)
+# P1 and P2 data tables
 
-> The public TamaKit loads Bandai's own dumps only: Japanese P1, Japanese P2 and the retail English P1 (docs/EDITIONS.md). Other ROM ids below are code layouts the kit knows.
-
-    python3 -m tamakit tables list                    # the tables
-    python3 -m tamakit tables dump P1J evolution > evolution.json     # editable JSON of one table of a base
-
-Edit the JSON and give it to the `tables` module in a project (put it before `bank1_tables` / the two-egg modules):
+Edit the JSON and give it to the `tables` module in a project (put it before `bank1_tables`):
 
 ```json
 {"use": "tables", "params": {"evolution": { ...the edited JSON... }}}
 ```
 
 Only words that change are written, each checked against the base first; the validator checks the result like any
-other build. Decode -> encode gives back every word of every table on all 7 bases (`tests/test_tables.py`), and
+other build. Decode -> encode gives back every word of every table on the P1/P2 layouts (`tests/test_tables.py`), and
 the tables never overlap. Edits verified in the emulator: `tests/test_table_edits.py`.
 
 | Table | Where | Editable form | Room |
 |---|---|---|---|
-| settings | index 0x1558 (12 words), 13-word blocks in page 15 | per character: wake / bed hour, hunger / happy interval (min), sickness countdown, medicine nibble, weight min / max, evolution or lifespan (min), discipline ticks / start, P1 game odds and suspense, three bites | one block per stock block; `same_as` shares one (P1: the egg and the baby; Bill and Mametchi; P2-B: 9 = 7, 10 = 6) |
+| settings | index 0x1558 (12 words), 13-word blocks in page 15 | per character: wake / bed hour, hunger / happy interval (min), sickness countdown, medicine nibble, weight min / max, evolution or lifespan (min), discipline ticks / start, P1 game odds and suspense, three bites | one block per stock block; `same_as` shares one (P1: the egg and the baby; Bill and Mametchi) |
 | evolution | jump list after the JPBA near 0x0DC6, tables in page 0D | per branch (M50): entries in order, first match wins: min care mistakes, min discipline mistakes, next branch (F = final), character | the stock 42 words (21 rules, all used); more rules or branches: rewritten (below) |
 | char_state | 0x0A00 + 16 x char + state | byte per character / state: low nibble pose slot A, high nibble pose slot B | fixed cells |
 | behaviour | 0x0B00 + 16 x char + state | byte: high nibble movement script, low nibble animation pattern | fixed cells |
@@ -26,14 +21,12 @@ the tables never overlap. Edits verified in the emulator: `tests/test_table_edit
 | animation | index 0x0BC0, steps 0x0BCA-0x0BE7 | steps: hold, flags (bit 1 pose B, bit 3 mirror); `then` jumps | 30 words |
 | overlays | index 0x0E00, steps 0x0E0E-0x0E59 | steps: glyph byte (bits 0-5 small graphic, 6-7 extra hold, FF none), screen position; `then` jumps | 76 words (the overlay_repack module changes this area) |
 | sounds | 0x0E7D-0x0EFC | notes: duration (ticks of 27 ms, minus 1), tone (low nibble pitch 0-7 or 8+ rest, high nibble envelope); `then` jumps; entries = the code's LD Y words, so sequences may move | 128 words |
-| glyphs | 0x1600 + 8 x id, ids 00-3F | 8 x 8 pictures ('#' = dot) | fixed (P2-EN / P2-B: 62 glyphs) |
+| glyphs | 0x1600 + 8 x id, ids 00-3F | 8 x 8 pictures ('#' = dot) | fixed |
 | texts | inline after LD X #90 / #98, and 0x0BE8 / 0x0BF0 / 0x0BF8 | glyph ids, FF = blank; a shorter string is padded with FF | each string keeps its length |
 
 Safety rules: a record marked `same_as` must not carry values of its own (they would be ignored, so the encoder
 refuses it); anything that does not fit is refused with the room available.
 
-Not yet supported: table edits with `p2_two_eggs` (it rebuilds both eggs from the inputs), glyph edits with `two_eggs`
-(the second egg has its own glyph page). Text is edited as glyph ids; letters as characters come with M5 (graphics).
 
 ## Module art as data
 
@@ -58,5 +51,3 @@ Limits:
 - A rule hidden by one above it is refused, by name.
 
 Room: a plain 12 KB P1J has almost no free words (27 in bank 0, 24 in bank 1), so 2 more rules need room from elsewhere: no_lcd_test (about 65 words), or the 16 KB size.
-
-Checked in the emulator on P1J and P2J (tests/test_evolution_room.py, 24 checks), 12 KB with no_lcd_test and 16 KB with bank1_tables (page 0D's moved range ends at 0x0D7C, before the table). A new branch 7 after the good-discipline teen leads to 6 or 8 by care mistakes.

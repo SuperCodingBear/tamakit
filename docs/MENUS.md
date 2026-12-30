@@ -98,7 +98,7 @@ Each second, these stay the same:
 The screens are identical, except that the arrow moves up to half a second later after A (the list redraws on its
 next pass). All 15 baseline scenarios pass with the same observations, including the LCD test mode.
 
-**Custom demo.** `projects/menus/P1_custom_menus_demo.json`, on P1 English:
+**Custom demo.** `projects/menus/P1_custom_menus_demo.json`, on retail English P1:
 - **Game icon:** opens PLAY, 4 lines on 2 pages: GUESS (stock), HI-LO and REACT (compiled), BACK. After a compiled
   game ends, play returns to PLAY.
 - **Status icon:** opens INFO: STATS (the stock status pages) or LIGHT (the lights list: a list opening a list).

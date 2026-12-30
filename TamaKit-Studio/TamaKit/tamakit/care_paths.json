@@ -1,0 +1,1351 @@
+{
+ "DIGI-V1": {
+  "sha256": "97c7454163cdf46cc236802207058ff661c543a0cba095af1ce1b988c7bbab00",
+  "decisions": [
+   {
+    "index": 0,
+    "egg": "",
+    "src": 1,
+    "dst": 2,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 4050,
+    "at": 4350,
+    "end": 4350,
+    "next": null,
+    "path": "replays/DIGI-V1/case-01-ID02.json",
+    "digest": "5483aa4f0398cb222d42ab43ee8e6e66def5954e23714f5902fc6df4c7b5bf6e"
+   },
+   {
+    "index": 1,
+    "egg": "",
+    "src": 2,
+    "dst": 16,
+    "head": 2,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 162450,
+    "at": 162750,
+    "end": 162750,
+    "next": null,
+    "path": "replays/DIGI-V1/case-02-ID16.json",
+    "digest": "2dd029c0d51d9f3260645c8fc6728d8e5ebb3354424a096d61e9821153d7b134"
+   },
+   {
+    "index": 2,
+    "egg": "",
+    "src": 2,
+    "dst": 3,
+    "head": 2,
+    "rule": 1,
+    "inputs": {
+     "care": 1,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 162450,
+    "at": 162750,
+    "end": 162750,
+    "next": null,
+    "path": "replays/DIGI-V1/case-03-ID03.json",
+    "digest": "78b5dd15ee81cfc0b40712da2e269fda4f9dfa2707d0d468c3d2c97bc8cb4ffb"
+   },
+   {
+    "index": 19,
+    "egg": "",
+    "src": 16,
+    "dst": 6,
+    "head": 16,
+    "rule": 8,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 426150,
+    "at": 426450,
+    "end": 426450,
+    "next": null,
+    "path": "replays/DIGI-V1/case-20-ID06.json",
+    "digest": "e9f609d87d44d46d04f850034f844814033398e6f151efe2abdde42b7367c628"
+   }
+  ]
+ },
+ "DIGI-V2": {
+  "sha256": "5bc163641ad9e0f71fa7d532e2fc5c66f83f60d93365b38603ab4c3b8b4e2e76",
+  "decisions": [
+   {
+    "index": 0,
+    "egg": "",
+    "src": 1,
+    "dst": 2,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 3150,
+    "at": 3450,
+    "end": 3450,
+    "next": null,
+    "path": "replays/DIGI-V2/case-01-ID02.json",
+    "digest": "acd46e4ad0691f779a6b3d8aa4cf77981c3f5a112a9a4a42fc267a51eb63d2c9"
+   },
+   {
+    "index": 1,
+    "egg": "",
+    "src": 2,
+    "dst": 16,
+    "head": 2,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 132150,
+    "at": 132450,
+    "end": 132450,
+    "next": null,
+    "path": "replays/DIGI-V2/case-02-ID16.json",
+    "digest": "8fe12d4c8f4838b09ea4dc0a58d518a4f47d392dad5b07451786b037edc2695f"
+   },
+   {
+    "index": 2,
+    "egg": "",
+    "src": 2,
+    "dst": 3,
+    "head": 2,
+    "rule": 1,
+    "inputs": {
+     "care": 1,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 132150,
+    "at": 132450,
+    "end": 132450,
+    "next": null,
+    "path": "replays/DIGI-V2/case-03-ID03.json",
+    "digest": "198893e3cf96939968b93b584c9f5a6ad813b22425365a5d8bc1735ec29ee62c"
+   },
+   {
+    "index": 25,
+    "egg": "",
+    "src": 16,
+    "dst": 6,
+    "head": 16,
+    "rule": 11,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 405150,
+    "at": 405450,
+    "end": 405450,
+    "next": null,
+    "path": "replays/DIGI-V2/case-26-ID06.json",
+    "digest": "8822652ff964f08f7d88c7fc5f12973d6b775e087670d1ae923eed071ceed97d"
+   }
+  ]
+ },
+ "DIGI-V3": {
+  "sha256": "b5ded1824b55fe9df5081d073800be72d55bb7d5fad6b5807a7e5247e00513f8",
+  "decisions": [
+   {
+    "index": 0,
+    "egg": "",
+    "src": 1,
+    "dst": 2,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 3450,
+    "at": 3750,
+    "end": 3750,
+    "next": null,
+    "path": "replays/DIGI-V3/case-01-ID02.json",
+    "digest": "47339ec414e44c61aec41b8d2528c65b3f4b516d78ba021c87029c9265aa80f4"
+   },
+   {
+    "index": 1,
+    "egg": "",
+    "src": 2,
+    "dst": 16,
+    "head": 2,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 140550,
+    "at": 140850,
+    "end": 140850,
+    "next": null,
+    "path": "replays/DIGI-V3/case-02-ID16.json",
+    "digest": "eccd3a1e5ba414dc68d137ceaffdc249c153e2c5761bd7578ec6c3b4cd3bf4ad"
+   },
+   {
+    "index": 2,
+    "egg": "",
+    "src": 2,
+    "dst": 3,
+    "head": 2,
+    "rule": 1,
+    "inputs": {
+     "care": 1,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 140550,
+    "at": 140850,
+    "end": 140850,
+    "next": null,
+    "path": "replays/DIGI-V3/case-03-ID03.json",
+    "digest": "40d0b58ae0a6c2efd1a16ae5bc064b3c3c3a8d48d5fcea7793516e3bf7798ae0"
+   },
+   {
+    "index": 24,
+    "egg": "",
+    "src": 3,
+    "dst": 7,
+    "head": 3,
+    "rule": 11,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 400350,
+    "at": 400650,
+    "end": 400650,
+    "next": null,
+    "path": "replays/DIGI-V3/case-25-ID07.json",
+    "digest": "4107b4f7aad65c0cf5222d10cd113683bbcc61066d01a08065f35ae1fb4e30ed"
+   },
+   {
+    "index": 25,
+    "egg": "",
+    "src": 16,
+    "dst": 6,
+    "head": 16,
+    "rule": 11,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 421350,
+    "at": 421650,
+    "end": 421650,
+    "next": null,
+    "path": "replays/DIGI-V3/case-26-ID06.json",
+    "digest": "0c19cbc12ed5bcaf80b21bb1a3211977af9fdbeefa528b618744f19f0961cdef"
+   },
+   {
+    "index": 26,
+    "egg": "",
+    "src": 3,
+    "dst": 5,
+    "head": 3,
+    "rule": 12,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 3,
+     "battle": 0
+    },
+    "start": 400350,
+    "at": 400650,
+    "end": 400650,
+    "next": null,
+    "path": "replays/DIGI-V3/case-27-ID05.json",
+    "digest": "5d31bed541e5a3d8c8ebf0f6e26b34bb5117635323f146e948b37dc101480510"
+   }
+  ]
+ },
+ "DIGI-V4": {
+  "sha256": "56598ddd6e23b6a0bf9ab16fda1e06ebce13234ebe3a07672fd95ac073ba0dec",
+  "decisions": [
+   {
+    "index": 0,
+    "egg": "",
+    "src": 1,
+    "dst": 2,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 3150,
+    "at": 3450,
+    "end": 3450,
+    "next": null,
+    "path": "replays/DIGI-V4/case-01-ID02.json",
+    "digest": "e9d5c76f8758acf231a612a5c31cdd9b26dbe077eb2a2aa664511cc4251fa5f5"
+   },
+   {
+    "index": 1,
+    "egg": "",
+    "src": 2,
+    "dst": 16,
+    "head": 2,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 114450,
+    "at": 114750,
+    "end": 114750,
+    "next": null,
+    "path": "replays/DIGI-V4/case-02-ID16.json",
+    "digest": "a6692808d091cf48d9a89e6671c7660ade55d75ffb0b1d861232b421bca6d7b0"
+   },
+   {
+    "index": 2,
+    "egg": "",
+    "src": 2,
+    "dst": 3,
+    "head": 2,
+    "rule": 1,
+    "inputs": {
+     "care": 1,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 114450,
+    "at": 114750,
+    "end": 114750,
+    "next": null,
+    "path": "replays/DIGI-V4/case-03-ID03.json",
+    "digest": "568f30c7c1f4662df3314e29849fbc2dffb9d1ddfdd070d0e40fe54a116f2222"
+   },
+   {
+    "index": 25,
+    "egg": "",
+    "src": 16,
+    "dst": 6,
+    "head": 16,
+    "rule": 11,
+    "inputs": {
+     "care": 0,
+     "overfeed": 0,
+     "sleep": 0,
+     "train1": 0,
+     "train16": 0,
+     "battle": 0
+    },
+    "start": 376050,
+    "at": 376350,
+    "end": 376350,
+    "next": null,
+    "path": "replays/DIGI-V4/case-26-ID06.json",
+    "digest": "9360bfd97d84e2d48bd0457a06a2bc7b16e5628b9e245cf028e4431e51210350"
+   }
+  ]
+ },
+ "P1-EN-retail": {
+  "sha256": "bc4524345210041cfb1b954d2a9b598a636b0fd6c26bffba735073a8b781dd4b",
+  "decisions": [
+   {
+    "index": 0,
+    "egg": "A",
+    "src": 1,
+    "dst": 2,
+    "head": 0,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 4050,
+    "at": 4350,
+    "end": 4350,
+    "next": 1,
+    "path": "replays/P1-EN-retail/Egg-A/case-01-ID02.json",
+    "digest": "7482fdeb87e4a0fcc260f17dc236515971d1eacccebfccab75648aaa782a2ea4"
+   },
+   {
+    "index": 1,
+    "egg": "A",
+    "src": 2,
+    "dst": 4,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 3,
+     "discipline": 8
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 5,
+    "path": "replays/P1-EN-retail/Egg-A/case-02-ID04.json",
+    "digest": "0c3b46da6b7200a5cc74aeddb14d7407ef866c3be72340efa2ad68844f6903a0"
+   },
+   {
+    "index": 4,
+    "egg": "A",
+    "src": 2,
+    "dst": 3,
+    "head": 1,
+    "rule": 4,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 2,
+    "path": "replays/P1-EN-retail/Egg-A/case-05-ID03.json",
+    "digest": "ff2afea08130267dc840d1d12c349b5303c562d311734a1f125461be5e506626"
+   },
+   {
+    "index": 10,
+    "egg": "A",
+    "src": 3,
+    "dst": 5,
+    "head": 2,
+    "rule": 6,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 443250,
+    "at": 443550,
+    "end": 443550,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-A/case-11-ID05.json",
+    "digest": "0d22645e70e53b5cce639473150c114e7d19fa3395e10e91c852be3f5adb10e0"
+   },
+   {
+    "index": 18,
+    "egg": "A",
+    "src": 4,
+    "dst": 15,
+    "head": 5,
+    "rule": 1,
+    "inputs": {
+     "care": 6,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-A/case-19-ID15.json",
+    "digest": "a3a9cb5a295beebf9885c9ea25a8b2402447f85b5e9b69c4d636b9b571d572ec"
+   },
+   {
+    "index": 19,
+    "egg": "A",
+    "src": 4,
+    "dst": 14,
+    "head": 5,
+    "rule": 2,
+    "inputs": {
+     "care": 5,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-A/case-20-ID14.json",
+    "digest": "d7847b99c96884ff41502374453c6a4cd20abf41f6a1dfd6c0c906e779c85b9c"
+   },
+   {
+    "index": 20,
+    "egg": "A",
+    "src": 4,
+    "dst": 13,
+    "head": 5,
+    "rule": 3,
+    "inputs": {
+     "care": 4,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-A/case-21-ID13.json",
+    "digest": "a36262789e6b8749a84f7685a0496f9bddff04e5803e6475cb9a361509f15c4f"
+   },
+   {
+    "index": 21,
+    "egg": "A",
+    "src": 4,
+    "dst": 12,
+    "head": 5,
+    "rule": 4,
+    "inputs": {
+     "care": 3,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-A/case-22-ID12.json",
+    "digest": "73fb32347a54d7f60d270897100e40d80206236f63920358be34158a63beb051"
+   },
+   {
+    "index": 25,
+    "egg": "B",
+    "src": 1,
+    "dst": 2,
+    "head": 0,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 4050,
+    "at": 4350,
+    "end": 4350,
+    "next": 1,
+    "path": "replays/P1-EN-retail/Egg-B/case-26-ID02.json",
+    "digest": "0fa6ddf8bb78a6aa2a85dc8f28c90065f0919182e4f3bef10505b5f97021a4fd"
+   },
+   {
+    "index": 26,
+    "egg": "B",
+    "src": 2,
+    "dst": 4,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 3,
+     "discipline": 8
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 5,
+    "path": "replays/P1-EN-retail/Egg-B/case-27-ID04.json",
+    "digest": "5804a95ea177527cdd0991437384f2bbfb9d67e2b964e31686fc318a76bc5f01"
+   },
+   {
+    "index": 29,
+    "egg": "B",
+    "src": 2,
+    "dst": 3,
+    "head": 1,
+    "rule": 4,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 2,
+    "path": "replays/P1-EN-retail/Egg-B/case-30-ID03.json",
+    "digest": "15d318577871fe4ad8025f261658157e943ad894c2bc3974ce68a3b353f8dab9"
+   },
+   {
+    "index": 35,
+    "egg": "B",
+    "src": 3,
+    "dst": 5,
+    "head": 2,
+    "rule": 6,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 443250,
+    "at": 443550,
+    "end": 443550,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-B/case-36-ID05.json",
+    "digest": "4ec37242967ca79b61bd6ae1f941101f440f8914068486133f0a12c809a7531f"
+   },
+   {
+    "index": 43,
+    "egg": "B",
+    "src": 4,
+    "dst": 15,
+    "head": 5,
+    "rule": 1,
+    "inputs": {
+     "care": 6,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-B/case-44-ID15.json",
+    "digest": "ca1b2a2d875ec552dba7c2add65e12a4a9e962e413ca3da7ded9d0eba267b71a"
+   },
+   {
+    "index": 44,
+    "egg": "B",
+    "src": 4,
+    "dst": 14,
+    "head": 5,
+    "rule": 2,
+    "inputs": {
+     "care": 5,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-B/case-45-ID14.json",
+    "digest": "523dd3a2d07f5df568108ab874bf851a0420a557199a5e185561c7dd255f2053"
+   },
+   {
+    "index": 45,
+    "egg": "B",
+    "src": 4,
+    "dst": 13,
+    "head": 5,
+    "rule": 3,
+    "inputs": {
+     "care": 4,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-B/case-46-ID13.json",
+    "digest": "9d44f5a5b0a8461a588a7594fef22266533ecacfe58500c7256f0b997044a346"
+   },
+   {
+    "index": 46,
+    "egg": "B",
+    "src": 4,
+    "dst": 12,
+    "head": 5,
+    "rule": 4,
+    "inputs": {
+     "care": 3,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1-EN-retail/Egg-B/case-47-ID12.json",
+    "digest": "764f7abc54567da204515b5c2a963086058f37dbab0ef97ee83aef7701d22a3a"
+   }
+  ]
+ },
+ "P1J": {
+  "sha256": "9f2e9d3d3fbd11042681a521fc86f16ead6eecf031971170827e61035fd93dc6",
+  "decisions": [
+   {
+    "index": 0,
+    "egg": "A",
+    "src": 1,
+    "dst": 2,
+    "head": 0,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 4050,
+    "at": 4350,
+    "end": 4350,
+    "next": 1,
+    "path": "replays/P1J/Egg-A/case-01-ID02.json",
+    "digest": "ebb079a54822e3310bd26daad3cad76ff570a31e9b9d4294ac0120be1a59fbdc"
+   },
+   {
+    "index": 1,
+    "egg": "A",
+    "src": 2,
+    "dst": 4,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 3,
+     "discipline": 8
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 5,
+    "path": "replays/P1J/Egg-A/case-02-ID04.json",
+    "digest": "716cbf83904b4f04809c87513494af337860a96fd5982eaa13bd52d81fb56edd"
+   },
+   {
+    "index": 4,
+    "egg": "A",
+    "src": 2,
+    "dst": 3,
+    "head": 1,
+    "rule": 4,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 2,
+    "path": "replays/P1J/Egg-A/case-05-ID03.json",
+    "digest": "e2bbb7276ce838762ba0f191885e4c42c76dc794f9766437eb3d7cc4218c8e62"
+   },
+   {
+    "index": 9,
+    "egg": "A",
+    "src": 3,
+    "dst": 6,
+    "head": 2,
+    "rule": 5,
+    "inputs": {
+     "care": 0,
+     "discipline": 1
+    },
+    "start": 443250,
+    "at": 443550,
+    "end": 443550,
+    "next": 15,
+    "path": "replays/P1J/Egg-A/case-10-ID06.json",
+    "digest": "52683c8ef5bdb27187664b2659a78db194668734f5c51dfd5c77b4092d6c6470"
+   },
+   {
+    "index": 10,
+    "egg": "A",
+    "src": 3,
+    "dst": 5,
+    "head": 2,
+    "rule": 6,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 443250,
+    "at": 443550,
+    "end": 443550,
+    "next": 15,
+    "path": "replays/P1J/Egg-A/case-11-ID05.json",
+    "digest": "dfaa2fc5e7724b3878b5dc7639e77d57b02bc00a6dad49f6eff6b9c561cf435d"
+   },
+   {
+    "index": 18,
+    "egg": "A",
+    "src": 4,
+    "dst": 15,
+    "head": 5,
+    "rule": 1,
+    "inputs": {
+     "care": 6,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-A/case-19-ID15.json",
+    "digest": "0ad1f3c09e1e5073a5a15694599b4f99993d0b052e2bca701e4a6fada543b4d8"
+   },
+   {
+    "index": 19,
+    "egg": "A",
+    "src": 4,
+    "dst": 14,
+    "head": 5,
+    "rule": 2,
+    "inputs": {
+     "care": 5,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-A/case-20-ID14.json",
+    "digest": "5d51e2479d6ab2760fb0091443caf6de7fd8ef0f1f3a52aae620bdf4a444da86"
+   },
+   {
+    "index": 20,
+    "egg": "A",
+    "src": 4,
+    "dst": 13,
+    "head": 5,
+    "rule": 3,
+    "inputs": {
+     "care": 4,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-A/case-21-ID13.json",
+    "digest": "a9f5464e735eea2bae8f4e92e5a6ea8bce4c1c1db62794f6a36e5c100391d13a"
+   },
+   {
+    "index": 21,
+    "egg": "A",
+    "src": 4,
+    "dst": 12,
+    "head": 5,
+    "rule": 4,
+    "inputs": {
+     "care": 3,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-A/case-22-ID12.json",
+    "digest": "30fc66e1f949618dbb3e2253b4efedec9acc8252c3106e8b9508bd0f902e32b6"
+   },
+   {
+    "index": 25,
+    "egg": "B",
+    "src": 1,
+    "dst": 2,
+    "head": 0,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 4050,
+    "at": 4350,
+    "end": 4350,
+    "next": 1,
+    "path": "replays/P1J/Egg-B/case-26-ID02.json",
+    "digest": "a854ccfebd9b7223279915e973aafcd564cae4b4a059057f63ed24971d1b194c"
+   },
+   {
+    "index": 26,
+    "egg": "B",
+    "src": 2,
+    "dst": 4,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 3,
+     "discipline": 8
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 5,
+    "path": "replays/P1J/Egg-B/case-27-ID04.json",
+    "digest": "de33a0a5cf30cd829831c880e92facb18606b11bb659bf07bead96cc46755893"
+   },
+   {
+    "index": 27,
+    "egg": "B",
+    "src": 2,
+    "dst": 4,
+    "head": 1,
+    "rule": 2,
+    "inputs": {
+     "care": 4,
+     "discipline": 2
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 4,
+    "path": "replays/P1J/Egg-B/case-28-ID04.json",
+    "digest": "0fa28ba36d5195dfbe78db61de5fccb0987d05d239f89ed3bb336ef21031692b"
+   },
+   {
+    "index": 29,
+    "egg": "B",
+    "src": 2,
+    "dst": 3,
+    "head": 1,
+    "rule": 4,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 2,
+    "path": "replays/P1J/Egg-B/case-30-ID03.json",
+    "digest": "8552d30afe1244d6e2f300a949f61d4186d00ba6f41be739a4d822df96bb501d"
+   },
+   {
+    "index": 35,
+    "egg": "B",
+    "src": 3,
+    "dst": 5,
+    "head": 2,
+    "rule": 6,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 443250,
+    "at": 443550,
+    "end": 443550,
+    "next": 15,
+    "path": "replays/P1J/Egg-B/case-36-ID05.json",
+    "digest": "f5798b11e549526fa8270269ee9aae1b4af6bb9933dc56d928d319d537029f55"
+   },
+   {
+    "index": 40,
+    "egg": "B",
+    "src": 4,
+    "dst": 10,
+    "head": 4,
+    "rule": 1,
+    "inputs": {
+     "care": 4,
+     "discipline": 4
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-B/case-41-ID10.json",
+    "digest": "8b1608ea03e9882bebaedc54e1502f706e9cd9b3f8af9a4d16c161eb4b3b7ffe"
+   },
+   {
+    "index": 43,
+    "egg": "B",
+    "src": 4,
+    "dst": 15,
+    "head": 5,
+    "rule": 1,
+    "inputs": {
+     "care": 6,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-B/case-44-ID15.json",
+    "digest": "15932b916be5681455f5131834a3017fc1e5fce2ff03794d85179009d25c5875"
+   },
+   {
+    "index": 44,
+    "egg": "B",
+    "src": 4,
+    "dst": 14,
+    "head": 5,
+    "rule": 2,
+    "inputs": {
+     "care": 5,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-B/case-45-ID14.json",
+    "digest": "8c9e4139153323a25e8a6a860efa0549c461b0ce91e1fdb4855d4b2503bfc437"
+   },
+   {
+    "index": 45,
+    "egg": "B",
+    "src": 4,
+    "dst": 13,
+    "head": 5,
+    "rule": 3,
+    "inputs": {
+     "care": 4,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-B/case-46-ID13.json",
+    "digest": "0e6f0ad78df8081f5c1fac38b90b82b760df6bb8ab03f58e882925cef5bbcb5e"
+   },
+   {
+    "index": 46,
+    "egg": "B",
+    "src": 4,
+    "dst": 12,
+    "head": 5,
+    "rule": 4,
+    "inputs": {
+     "care": 3,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P1J/Egg-B/case-47-ID12.json",
+    "digest": "9547683f99659daf734d99bacfbdb8b2995657881b073c0a1e0e50cc85fe1011"
+   }
+  ]
+ },
+ "P2J": {
+  "sha256": "f54e5dfb800f2f6c5846a414bb9fe4af44ee7752f3ca7f8108e9d784e8e39249",
+  "decisions": [
+   {
+    "index": 0,
+    "egg": "A",
+    "src": 1,
+    "dst": 2,
+    "head": 0,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 4050,
+    "at": 4350,
+    "end": 4350,
+    "next": 1,
+    "path": "replays/P2J/Egg-A/case-01-ID02.json",
+    "digest": "b451c050711331e878125379dd6e48561b8d3c952629c536e0582ee2546ead05"
+   },
+   {
+    "index": 1,
+    "egg": "A",
+    "src": 2,
+    "dst": 4,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 3,
+     "discipline": 8
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 5,
+    "path": "replays/P2J/Egg-A/case-02-ID04.json",
+    "digest": "2e0e61f6917f1df268b17c68edcf58c6106eab0bbd35d1cccd2cc5847873e071"
+   },
+   {
+    "index": 4,
+    "egg": "A",
+    "src": 2,
+    "dst": 3,
+    "head": 1,
+    "rule": 4,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 2,
+    "path": "replays/P2J/Egg-A/case-05-ID03.json",
+    "digest": "59aa2730338db9618cfb5719e77f8590af74d1d0e0f08f34deefa584ecdbf55b"
+   },
+   {
+    "index": 10,
+    "egg": "A",
+    "src": 3,
+    "dst": 5,
+    "head": 2,
+    "rule": 6,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 443250,
+    "at": 443550,
+    "end": 443550,
+    "next": 15,
+    "path": "replays/P2J/Egg-A/case-11-ID05.json",
+    "digest": "5af2e43fabffcf27eafb035aa2998cbb6c54d5a5a5d77f297a15535756fdbc79"
+   },
+   {
+    "index": 18,
+    "egg": "A",
+    "src": 4,
+    "dst": 15,
+    "head": 5,
+    "rule": 1,
+    "inputs": {
+     "care": 6,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P2J/Egg-A/case-19-ID15.json",
+    "digest": "21b848b348cded70a1ebc919ecbedfa0ebc0d1447d40912d4d2089fbbbc7bf06"
+   },
+   {
+    "index": 19,
+    "egg": "A",
+    "src": 4,
+    "dst": 14,
+    "head": 5,
+    "rule": 2,
+    "inputs": {
+     "care": 5,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P2J/Egg-A/case-20-ID14.json",
+    "digest": "34a1f3332be22e201934d2f2197e09d7b397d6fe001b0b3122493ce4be4b4e3c"
+   },
+   {
+    "index": 20,
+    "egg": "A",
+    "src": 4,
+    "dst": 13,
+    "head": 5,
+    "rule": 3,
+    "inputs": {
+     "care": 4,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P2J/Egg-A/case-21-ID13.json",
+    "digest": "69663329d8cb5f832125312ea8fe6691e824052193458af74b3700df294f0ba8"
+   },
+   {
+    "index": 21,
+    "egg": "A",
+    "src": 4,
+    "dst": 12,
+    "head": 5,
+    "rule": 4,
+    "inputs": {
+     "care": 3,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P2J/Egg-A/case-22-ID12.json",
+    "digest": "83df7b2e46cfe53026571ca4695e0369808f27c74c925ef9d094c024ae548e33"
+   },
+   {
+    "index": 25,
+    "egg": "B",
+    "src": 1,
+    "dst": 2,
+    "head": 0,
+    "rule": 1,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 4050,
+    "at": 4350,
+    "end": 4350,
+    "next": 1,
+    "path": "replays/P2J/Egg-B/case-26-ID02.json",
+    "digest": "0735bef1b5ea7520c674a92361ab1747260997eddbaf8cddc9cede671421583f"
+   },
+   {
+    "index": 26,
+    "egg": "B",
+    "src": 2,
+    "dst": 4,
+    "head": 1,
+    "rule": 1,
+    "inputs": {
+     "care": 3,
+     "discipline": 8
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 5,
+    "path": "replays/P2J/Egg-B/case-27-ID04.json",
+    "digest": "bc0104c5d6839932f5701165a162209be4c26cd5096b6d3d6966238373e1cebe"
+   },
+   {
+    "index": 29,
+    "egg": "B",
+    "src": 2,
+    "dst": 3,
+    "head": 1,
+    "rule": 4,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 180450,
+    "at": 180750,
+    "end": 180750,
+    "next": 2,
+    "path": "replays/P2J/Egg-B/case-30-ID03.json",
+    "digest": "cac4ec0ac20d94e402383d4d70d3d502703e2c95bb1cb2d9248c357e393f8e7d"
+   },
+   {
+    "index": 35,
+    "egg": "B",
+    "src": 3,
+    "dst": 5,
+    "head": 2,
+    "rule": 6,
+    "inputs": {
+     "care": 0,
+     "discipline": 0
+    },
+    "start": 443250,
+    "at": 443550,
+    "end": 443550,
+    "next": 15,
+    "path": "replays/P2J/Egg-B/case-36-ID05.json",
+    "digest": "207189d7a93edd231939ec0ed6caf3835d4118b7ec22113b52e13560b53c50b1"
+   },
+   {
+    "index": 43,
+    "egg": "B",
+    "src": 4,
+    "dst": 15,
+    "head": 5,
+    "rule": 1,
+    "inputs": {
+     "care": 6,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P2J/Egg-B/case-44-ID15.json",
+    "digest": "8dc96bf99518c3ccd2c2f399785357fa60b2d99033893b0d9d5b26813a75825c"
+   },
+   {
+    "index": 44,
+    "egg": "B",
+    "src": 4,
+    "dst": 14,
+    "head": 5,
+    "rule": 2,
+    "inputs": {
+     "care": 5,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P2J/Egg-B/case-45-ID14.json",
+    "digest": "2b2d49f7fe34616110d36df9d55b252471d398fb048f837c9a1365569035b84a"
+   },
+   {
+    "index": 45,
+    "egg": "B",
+    "src": 4,
+    "dst": 13,
+    "head": 5,
+    "rule": 3,
+    "inputs": {
+     "care": 4,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P2J/Egg-B/case-46-ID13.json",
+    "digest": "78d945c0169f64ffeae7930dd25d580656531b72536ca82dc88e0e435c07824a"
+   },
+   {
+    "index": 46,
+    "egg": "B",
+    "src": 4,
+    "dst": 12,
+    "head": 5,
+    "rule": 4,
+    "inputs": {
+     "care": 3,
+     "discipline": 13
+    },
+    "start": 349650,
+    "at": 349950,
+    "end": 349950,
+    "next": 15,
+    "path": "replays/P2J/Egg-B/case-47-ID12.json",
+    "digest": "a747261e7d30cdaa99708008ea1472f2484db54d2935f1b939ac9a34ad37584e"
+   }
+  ]
+ }
+}

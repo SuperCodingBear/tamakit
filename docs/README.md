@@ -1,27 +1,24 @@
-# Documentation
+# TamaKit Studio guides
 
-Start here:
-- **USER_GUIDE.md**: install, your ROMs, 12 KB vs 16 KB, the app, the command line, what works on which base, recipes.
-- **GUI.md**: the app in detail (beginner and advanced modes, preview, backups, packaging).
+[Open the editor](https://supercodingbear.github.io/tamakit/) · [Offline download](https://github.com/SuperCodingBear/tamakit/releases/latest) · [Changelog](../CHANGELOG.md)
 
-Making content:
-- **EDITIONS.md**: the five editions in Japanese or English, from any ROM of the family.
-- **ROSTER.md**: characters 12 and 13 (the `roster` module): findings, layout, limits.
-- **PROJECT_FORMAT.md**: project files and module order.
-- **TABLES.md**: data tables (care timings, evolution, settings).
-- **GRAPHICS.md**: sprites, glyphs and text from images.
-- **RULES.md**: rules at hook points of the game.
-- **MINIGAMES.md**: the minigame language and the LLM prompt builder.
-- **MENUS.md**: main-menu icons and list menus.
-- **SOUND.md**: jingles, events, the sound test.
-- **VALIDATOR.md**: what the checks look for and what their messages mean.
+## Start here
 
-Inside the kit:
-- **DEVELOPER.md**: architecture, writing a module, emulators, tests.
-- **ROM_NOTES.md**: what is known about the ROMs (confirmed vs hypothesis).
-- **PROGRESS.md**: what is done, what is open. **DECISIONS.md**: why things are the way they are.
-- **ANIMATION.md**: how a character moves and animates (the four tables, a worked example).
-- **ROADMAP.md**: the plan toward a full VPET suite.
-- **SCENES.md**: screens designed in layers.
-- **GAME_BUILDER.md**: games from pieces and roles.
-- **CARE.md**: care meters of your own.
+- [First project](USER_GUIDE.md) and [supported editions](EDITIONS.md)
+- [Find an editor](GUI.md), [browser storage and saves](WEB.md) or [Windows setup](WINDOWS.md)
+- [Share a character, a game or a preset](MODS.md)
+
+## Choose a pet
+
+- **P1 or P2** · [Two eggs and custom adults](TWINS.md), [roster](ROSTER.md), [evolution](EVOLUTION_TREE.md) and [secret paths](SECRETS.md)
+- **Digital Monster V1–V4** · [Arcades and training](OTHER_PETS.md), [care rules](CARE_RULES.md) and [mapping notes](DIGIMON_MAP.md)
+
+## P1 and P2 technical reference
+
+- [Graphics](GRAPHICS.md), [animation](ANIMATION.md), [scenes](SCENES.md) and [sound](SOUND.md)
+- [Games](MINIGAMES.md), [game builder](GAME_BUILDER.md) and [menus](MENUS.md)
+- [Care meters](CARE.md), [rules](RULES.md), [data tables](TABLES.md) and [mapping notes](ROM_NOTES.md)
+
+## Development
+
+[Source and tests](DEVELOPER.md) · [Projects and allocation](PROJECT_FORMAT.md) · [Validation](VALIDATOR.md) · [Release checks](ROADMAP.md)

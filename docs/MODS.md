@@ -1,44 +1,32 @@
-# Sharing mods (.tkmod)
+# Sharing with Studio
 
-A `.tkmod` file is one project you can give to someone else. It holds **no ROM content**. Whoever opens it needs
-their own dump of the same Tamagotchi (the file says which one, by base id). Builds stay for emulators: the real toy
-is a mask ROM and cannot be rewritten.
+## What can leave a private workspace
 
-## Making one
+| Item | Handling |
+| --- | --- |
+| Workshop creation | Share only after checking that you own all artwork and game rules. The .tkcreate file carries a single design. |
+| New preset reference | Contains only a format, model, input SHA-256 and built-in preset name. The recipient rebuilds with the matching local input. |
+| New support ZIP | Contains one summary with the version, browser flag and a fixed status category. No automatic upload. |
+| Everything else | Keep private. This includes ROMs, builds, local projects, backups, caches, screenshots, machine saves, logs, older modules and old reports. These can contain game data. |
 
-Build the project, then on the Build step press **Share as a mod…**. Give it a title, and optionally your name and a
-few lines about it. The project must build before it can be shared.
+Use **Share preset** after building an unchanged supported P1/P2 project. On other models the reference button in Growth Lab identifies its named preset regardless of edits in the editor. Custom projects stay local. Save them privately. **Save pet locally** stores a machine snapshot in the native workspace or the local browser database. Use **Load pet** on the same build to resume or import a trusted older .tkpet. A new save no longer produces a portable file. Preset references do not transfer custom artwork, rules, names, packing choices or saved progress. Only open trusted older files locally. Do not assume files made before this release meet these rules.
 
-## What is in the file
+## Workshop
 
-| Field | What it holds |
-|---|---|
-| `format` | `tamakit-mod/1` |
-| `title`, `author`, `description`, `made`, `kit` | what you typed, the date, the kit version |
-| `needs.base` (and `needs.egg_b` for two-egg builds) | the ROM it was made for, by id |
-| `size` | 12 KB (original size) or 16 KB |
-| `project` | the project file, with stock poses taken out (below) |
+Open **Workshop** without loading a ROM. Choose **Character**, **Artwork** or **Minigame**. Start with a blank grid or the editable SYNC rules. Opening a creation or switching types replaces the draft. Closing the panel keeps the draft until the page reloads. Download a copy before leaving.
 
-**Poses.** For each redrawn character, a pose that is still the ROM's own is stored as `null`. A pose you changed is
-stored only as the dots you changed: `{"toggle": [[x, y], …]}`. The opener's ROM fills both back in. Without the ROM,
-those dots mean nothing, the same way a patch file does.
+1. Draw original pixels, or edit the rules. Review every pose and any game sprites. Use only work you created and have permission to share. Leave out traced or redrawn game characters, logos, game text and borrowed routines.
+2. Confirm your rights and choose **Download creation**. Give the other person just that .tkcreate file. Nothing is uploaded automatically. Treat messages and attachments from unknown authors with care.
+3. The recipient selects **Workshop → Open creation** and reviews it before choosing **Apply to project**. Open a local edition first to enable that button. Check the room meter, play the build and keep the output private.
 
-**Checks before a mod is made** (`tamakit/mod.py`, `make`):
-- no picture in the project may hold the ROM's own art: its 8 x 8 drawings at any column, or its 16 x 8 character
-  halves at any column, mirrored too, in 8-row bands;
-- no list of numbers may hold six or more words in a row from the ROM.
+**Character** carries a name of up to five characters and one to four poses. P1/P2 fills the local pose list by cycling these drawings. A new slot takes its initial behavior from adult 7. Connect it to a growth path in Evolution. An existing slot retains its behavior. When editing egg variants, select the desired egg locally first. **Artwork** replaces one selected pose. Linked halves can update other poses in that project.
 
-If either check finds something, the mod is refused, with where it was found. All 56 shipped projects pass.
+On Digital Monster, either drawing type applies the displayed pose to a custom form. Start with an 8 × 8 design for the standard mask. Larger designs require enough space for the expanded artwork.
 
-## Opening one
+**Minigame** uses the bounded scene language. In SYNC, the two markers slide in opposite directions. Press A to step left and B when they align. Each successful lock scores and moves the pin. A miss resets the streak. Try to reach nine. C exits. Change the title and rules to make your own. The Workshop accepts up to four counters, eight draw commands and 64 actions. Only used 8 × 8 sprites can be overridden. Each recipient’s compiler supplies the engine and drawing routines. A Digital Monster install can replace an existing custom arcade after confirmation. The stock activities remain local.
 
-In **Open**, press **Open a mod file (.tkmod)…**. A card shows the title, author, description and the changed poses
-(drawn from your ROM). Choose **Open this mod** to load it as your project; Undo brings back the one you had. If your
-computer lacks the ROM it needs, the card says which one.
+### What the check does
 
-## Confirmed / not confirmed
+A .tkcreate is a single canonical ASCII JSON document up to 8 KiB. The reader rejects extra fields, duplicate keys, alternate encodings and trailing data. It accepts a strictly defined drawing or scene and regenerates it for comparison. Export renames counters and has no field for comments, paths, saves, ROM words, raw code, settings tables, evolution records or attachments. It has no access to the open project. The Workshop does not extract designs from a mixed project or convert old mods automatically. For existing original scenes, paste the scene object without its about field and check all artwork.
 
-- Confirmed here: a mod with an edited pose and four egg pictures round-trips to the identical project and builds
-  (tests/test_mod.py, tests/ui/mod_flow.js).
-- A picture with a stock pose pasted in is refused.
-- Not checked: hand-edited mod files beyond the format check. A broken one fails like any bad project, at build time.
+The offline filter checks 8 × 8 details against an exclusion list of fingerprints. The package stores digests without pixels or coordinates. Reflections, rotations, inverted colors and single-pixel changes are checked. Sparse marks and other transformations may go undetected. Independent work can match by chance. Review authorship and permission before sharing.

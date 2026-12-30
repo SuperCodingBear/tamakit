@@ -1,5 +1,12 @@
 # Changelog
 
+## [TamaKit Studio 2.15.2](https://github.com/SuperCodingBear/tamakit/releases/tag/2.15.2)
+
+- The browser and offline editors now use the same seven-edition list throughout the library, character tools, arcade controls and Growth Lab.
+- Updated the [guides](docs/README.md) for Studio, including egg selection, Digital Monster training, project storage and sharing.
+- The [current source](TamaKit-Studio/) on the main branch matches the downloadable package.
+- Verified that all seven Growth Lab builds still produce the same files as 2.15.1.
+
 ## [TamaKit Studio 2.15.1](https://github.com/SuperCodingBear/tamakit/releases/tag/2.15.1)
 
 - **One library for seven editions.** Search by model, edition or filename. The sidebar shows the editors for the pet you choose and folds away on smaller screens.
@@ -27,8 +34,7 @@ This release supports Japanese and retail English P1, Japanese P2 and Digital Mo
 
 - **TamaKit on the web:** the whole app as a static site (GitHub Pages or any web host), nothing to install. Add your
   ROM files on the first page; they stay in that browser. Builds, checks, live play and pets work as on the desktop,
-  and a ROM built in the browser is byte for byte the one the desktop builds. `python3 tools/make_web.py . site`
-  makes the site (docs/WEB.md). Tried in Chrome only so far.
+  and builds match the desktop versions byte for byte.
 - The live player's menu icons: Font Awesome Free icons (CC BY 4.0) when a pet has no icon set of its own.
 
 ## 1.0 — first public release (25 December 2026)
@@ -52,7 +58,7 @@ This release supports Japanese and retail English P1, Japanese P2 and Digital Mo
 - **Share as a mod:** one .tkmod file with no ROM content. Others open it with their own ROM.
 
 **Other**
-- **Early picture editor.** Version 1.0 could play additional virtual pets and check redrawn pictures on screen.
+- **Early picture editor.** Version 1.0 could play Digital Monster and check redrawn pictures on screen.
 - Help: recipes for the common things, and a first-run tour.
 - Loads only Bandai's own dumps: Japanese P1, Japanese P2 and the retail English P1.
 - Windows package; the app fetches Python on first start if none is installed.

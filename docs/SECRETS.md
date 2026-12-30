@@ -72,7 +72,7 @@ so that moment counts as a hunger call.
 
 - Up to 12 secrets; counts per stage up to 15 (meals and snacks 255); a timed secret up to 4095 minutes.
 - Generation memory: 6 values (the previous pet, and counts for up to 5 characters) in RAM 0x278-0x27D, which the
-  reset after a death does not clear (checked on all 7 bases). 0x27E-0x27F hold a check value (5, A): a new battery
+  reset after a death does not clear (checked on the P1/P2 layouts). 0x27E-0x27F hold a check value (5, A): a new battery
   (or the first start) begins the memory afresh.
 - The rare meal is not built for two-egg ROMs yet (each egg draws its own graphics).
 - Games won: not a condition (each game rewards in its own way: happiness, hunger or neither).
@@ -90,11 +90,11 @@ so that moment counts as a hunger call.
 - Hunger calls: M40 reaching 0. The tick hook does not run during the eating animation, so "show the rare food" set
   at `fed_meal` is cleared by the next tick: it covers exactly that animation.
 - The rare food's pictures: graphics 0x10-0x13 (the meal) live at 0x1680-0x169F, fetched through the entry
-  0x1018 (page index 6; same on all 7 bases). The module points that entry at a check (`LDM A,0xF`: the flag in
+  0x1018 (page index 6; same on the P1/P2 layouts). The module points that entry at a check (`LDM A,0xF`: the flag in
   RAM 0x00F, readable without X) that fetches from a copy of those 32 words in a free bank-1 page while the flag is set.
 
 More facts (21 Dec, emulator): the key routine 0x0023 reads M27 = the buttons pressed since the last read (bit 2 = A,
-bit 1 = B, bit 0 = C) and clears it, on all 7 bases (the `keys` hook); every game ends by calling the scheduler at
+bit 1 = B, bit 0 = C) and clears it, on the P1/P2 layouts (the `keys` hook); every game ends by calling the scheduler at
 0x06C2 (P1), 0x06A4 (P2), 0x0BC2 (P1 GUESS on P2) or in the added games' code (the `game_played` hook, GameEnd); M48
 is F when sick and needing two doses, B after one, 7 when well; one scolding raises M43 by 4; the sickness timer is
 0x20D-0x20F; after feeding, the food menu stays open (the next press feeds again).
@@ -160,7 +160,7 @@ list of what the run did (tamakit/secret_run.py):
 
 
 ## Eggs
-`{"type": "egg", "value": "A"}`, with "B", "C" or "D": the egg it hatched from. The `eggs` module offers 2-4 eggs; two_eggs and p2_two_eggs offer A and B. See docs/EVOLUTION_TREE.md.
+`{"type": "egg", "value": "A"}`, with "B", "C" or "D": the egg it hatched from. The `eggs` module offers 2-4 eggs. See docs/EVOLUTION_TREE.md.
 
 ## Secrets and secret paths together
 When a secret and a secret path (the secret_path module) both hold at the same evolution, the module that comes first in the project takes the pet. Emulator, P1J: with secret_path first the baby went down the path; with secrets first it became the secret. The Evolution tree page lists ways in this order.

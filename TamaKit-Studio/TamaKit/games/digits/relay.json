@@ -1,0 +1,9 @@
+{
+ "format":"tamakit-digits/1",
+ "title":"Relay",
+ "about":"The outer digits run in opposite directions. Press A when the left digit matches the middle or B when the right matches. Each hit advances the middle target. Race from 0 to 9.",
+ "init":[0,0,5,0],
+ "tick":[["add","x",1],["sub","z",1]],
+ "A":[["if","x","==","y",[["add","y",1]]]],
+ "B":[["if","z","==","y",[["add","y",1]]]]
+}

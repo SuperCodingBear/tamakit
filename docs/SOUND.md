@@ -1,16 +1,9 @@
-# Sound (M9)
-
-> The public TamaKit loads Bandai's own dumps only: Japanese P1, Japanese P2 and the retail English P1 (docs/EDITIONS.md). Other ROM ids below are code layouts the kit knows.
+# P1 and P2 sound
 
 The Tamagotchi has one buzzer with 8 pitches. A small sequencer in the timer interrupt (36.57 Hz) plays jingles
-from data. tamakit makes those jingles data you write:
+from data.
 
-```json
-{"use": "sounds", "params": {
-  "page": "bank1",
-  "jingles": {"fanfare": "C7:3 F7:3 G#7:3 C8:6 -:2 G#7:3 C8:12", "tada": "G#7:4 -:1 G#7:4 C8:16"},
-  "events": {"evolve": "fanfare", "game_win": "stock"}}}
-```
+Use the sound editor with your own original effects. The module represents pitches and durations as text.
 
 ## Writing a jingle
 
@@ -23,12 +16,8 @@ A jingle is a line of notes: `NOTE:ticks`. A tick is 27.34 ms; 37 ticks are abou
 - **Rests:** `-` (or `rest`).
 - **Other names:** `p0`-`p7` also work, and `Ab7` / `Ab6` for G#.
 - **Length:** 1-256 ticks (4 when left out). Longer notes are split.
-- **Loop point:** `|` marks where a repeated jingle starts again, e.g. the stock hatch is `C7:4 | F7:3 C7:4`.
-  The default is the first note.
 
-Before building, listen: `python3 -m tamakit sound play "C7:3 F7:3 G#7:6" fanfare.wav` writes a square-wave preview
-of the buzzer. `sound wav PROJECT.json DIR` writes all of a project's jingles; `sound wav BASE_ID DIR` writes the
-15 stock ones. `sound list BASE_ID` shows the stock jingles, their notes and where the game plays them.
+The vertical bar marks the point where a repeated effect restarts. The default is the first note.
 
 ## Events
 
@@ -70,35 +59,6 @@ The stock jingles are written with that in mind, and the emulator shows it.
 
 Games can play any jingle by name: `["sound", "tada"]`. `["sound", id, n]` plays a repeating jingle n + 1 times
 (0 = once), as the game's own counted calls do.
-
-## Sound test
-
-`python3 tools/gen_soundtest.py PROJECT.json OUT.json` writes a game (minigame language) that plays every stock
-jingle and then the project's own:
-- A next, B play, C leave;
-- the number shows which one.
-
-The demo (`projects/sound/P1J_sound_demo.json`) puts it on the game icon: PLAY list, then SOUND. The base ROMs have
-no sound test of their own; the one in the 2018 re-release is a different program.
-
-## Exit check (tests/test_sound.py, 22 checks)
-
-The emulator logs every buzzer change (pitch and on / off). `sound.heard()` turns that log back into notes and
-ticks, which are compared with what was written.
-
-| Check | Result |
-|---|---|
-| Format, all 7 bases | every stock jingle, rebuilt from its notes, gives the stock words back exactly (same loop points) |
-| New jingles on their events | evolve plays fanfare, repeated as the stock call asks; the egg hatches to hatchling; stock GUESS rounds end with yay / aww |
-| Sound test | all 20 entries play what the ROM holds; the 5 new ones sound exactly as written |
-| Moving the data to bank 1 | the call, death and key sounds are identical to the unmoved ROM's |
-| P2J (bank 1), P2-EN (in place, 12 KB) | a new evolve jingle plays as written |
-| Original size (12 KB) | the in-place build (`P1J_sound_inplace.json`) fits 12 KB |
-| Validator and play checks | pass on both projects |
-
-A note can come out one tick long or short when code runs with interrupts off for a moment, e.g. drawing a picture
-from bank 1 or a moved data table. The timer interrupt then waits, and the next tick catches up, so the lengths
-never drift. The comparisons allow exactly that and nothing more.
 
 ## Limits
 

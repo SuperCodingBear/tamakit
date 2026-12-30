@@ -1,0 +1,178 @@
+{
+ "DIGI-V1": {
+  "pair": {
+   "layouts": 3,
+   "words": 107,
+   "gaps": [
+    [
+     445,
+     13
+    ],
+    [
+     474,
+     1
+    ],
+    [
+     3068,
+     1
+    ]
+   ],
+   "saved": 3,
+   "largest": 13,
+   "sha256": "5613f4e644893dc27cbaf1897c28e271e20579c0f286381f02bd88ebe654bfbe"
+  },
+  "kick": {
+   "layouts": 1,
+   "words": 108,
+   "gaps": [
+    [
+     450,
+     8
+    ],
+    [
+     470,
+     5
+    ],
+    [
+     3068,
+     1
+    ]
+   ],
+   "saved": 6,
+   "largest": 8,
+   "sha256": "c270c3fed1ad44216bcc5760b9a6e3626ae8dd9e030ef43d85f6ca2e4ba7cea0"
+  }
+ },
+ "DIGI-V2": {
+  "pair": {
+   "layouts": 3,
+   "words": 107,
+   "gaps": [
+    [
+     445,
+     13
+    ],
+    [
+     474,
+     1
+    ],
+    [
+     3068,
+     1
+    ]
+   ],
+   "saved": 3,
+   "largest": 13,
+   "sha256": "e933dfb92d4b79c18a73e9233fded6a8eabff2fba49b1c7363c20f7acb9f3bd7"
+  },
+  "kick": {
+   "layouts": 1,
+   "words": 108,
+   "gaps": [
+    [
+     450,
+     8
+    ],
+    [
+     470,
+     5
+    ],
+    [
+     3068,
+     1
+    ]
+   ],
+   "saved": 6,
+   "largest": 8,
+   "sha256": "842eff4bb247272ac9cf09d4618af5cd992e1d248808d6437145474cb76969e2"
+  }
+ },
+ "DIGI-V3": {
+  "pair": {
+   "layouts": 3,
+   "words": 107,
+   "gaps": [
+    [
+     445,
+     13
+    ],
+    [
+     474,
+     1
+    ],
+    [
+     3068,
+     1
+    ]
+   ],
+   "saved": 3,
+   "largest": 13,
+   "sha256": "116979b3a0d8bca1ec2cba86841b2e895f634510960ba678b534bc93653a0da1"
+  },
+  "kick": {
+   "layouts": 1,
+   "words": 108,
+   "gaps": [
+    [
+     450,
+     8
+    ],
+    [
+     470,
+     5
+    ],
+    [
+     3068,
+     1
+    ]
+   ],
+   "saved": 6,
+   "largest": 8,
+   "sha256": "c4e46b08ded9fcf579d2437a5afedb37bb3bc268206727bd786cf1db669171e6"
+  }
+ },
+ "DIGI-V4": {
+  "pair": {
+   "layouts": 3,
+   "words": 107,
+   "gaps": [
+    [
+     445,
+     13
+    ],
+    [
+     474,
+     1
+    ],
+    [
+     3068,
+     1
+    ]
+   ],
+   "saved": 3,
+   "largest": 13,
+   "sha256": "3461897f71add41e3569fc43c956030e0608ef913bd7c9f3aad1b672577bd051"
+  },
+  "kick": {
+   "layouts": 1,
+   "words": 108,
+   "gaps": [
+    [
+     450,
+     8
+    ],
+    [
+     470,
+     5
+    ],
+    [
+     3068,
+     1
+    ]
+   ],
+   "saved": 6,
+   "largest": 8,
+   "sha256": "a12d485a4fc67f87b9040f8e10ec15683cf88c7a59099ba53ccc4c7e9b147386"
+  }
+ }
+}
