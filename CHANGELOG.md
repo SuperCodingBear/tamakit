@@ -1,5 +1,23 @@
 # Changelog
 
+## [TamaKit Studio 2.15.1](https://github.com/SuperCodingBear/tamakit/releases/tag/2.15.1)
+
+- **One library for seven editions.** Search by model, edition or filename. The sidebar shows the editors for the pet you choose and folds away on smaller screens.
+- **P1 and P2 arcades.** Keep GUESS on P1 or HI-LO on P2. Add SLOTS, 21, BEAM, BOLT, FISH, STACK and RUSH for up to eight games in 16 KiB. Choose a smaller selection to leave space for characters.
+- **Two eggs, eight custom designs.** The Friends preset gives each egg four custom adults and keeps five games. Edit poses and growth paths separately for each egg.
+- **Digital Monster V1–V4.** Edit evolution, care, artwork and games. The Trio preset adds BEAM, BOLT and DRIFT. On the Training icon, press C for the arcade or B to train. Battles remain available.
+- **Growth Lab.** Open an editable preset, inspect recorded care outcomes and compare them with controlled evolution tests. P1/P2 builds warn when ordinary care can’t reach a branch.
+- **Space planning.** Inspect the ROM map, compare packing options and use **Compare without** to measure the space saved by dropping a game from the current selection.
+- **Workshop.** Create a character, pose or minigame without opening a ROM. Share one original design as a `.tkcreate` file.
+
+### Upgrading from 1.x
+
+Keep your old installation and browser data until you’ve checked your projects. The downloaded Studio runs at a different browser address from GitHub Pages, so it won’t automatically see projects or pet saves stored there.
+
+Sharing has changed. New `.tkmod` files identify built-in presets. They don’t carry custom edits. Use Workshop for original creations and keep full projects, built ROMs and pet saves private. Older mods may require the version that created them.
+
+This release supports Japanese and retail English P1, Japanese P2 and Digital Monster V1–V4. If you’re working with Angel, Umino or Mothra, keep using your previous installation.
+
 ## 1.1.1 — sound in the browser (26 December 2026)
 
 - The web version's sound now matches the game: every beep is played at its own time and for its own length (before,

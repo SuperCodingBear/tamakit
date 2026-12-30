@@ -1,68 +1,57 @@
-# TamaKit
+# TamaKit Studio
 
-Make your own Tamagotchi P1 / P2 mods: redraw the pets, change how they grow and how they are cared for, add secret
-characters, eggs to choose from, scenes, clocks and new games. Every build is checked in an emulator, and you can
-play it in the app.
+Design a pet, change how it grows and build an arcade for it. TamaKit Studio is a free, open-source editor for the original Tamagotchi P1 and P2 and Digital Monster V1–V4. Edit locally and play your build in the included emulator.
 
-TamaKit is made by **Skrunkly**. It is free software under the GNU GPL v3 or later (LICENSE, CREDITS.md).
+**[Download Studio 2.15.1](https://raw.githubusercontent.com/SuperCodingBear/tamakit/1dc49fe7b4dc66ddbae579d2d60510264e3c3156/2.15.1/TamaKit-Studio-2.15.1.zip) · [Release notes](https://github.com/SuperCodingBear/tamakit/releases/tag/2.15.1) · [SHA-256](https://raw.githubusercontent.com/SuperCodingBear/tamakit/1dc49fe7b4dc66ddbae579d2d60510264e3c3156/2.15.1/TamaKit-Studio-2.15.1.zip.sha256)**
 
-## What you need
+[Open the older 1.1.1 browser editor](https://supercodingbear.github.io/tamakit/) if you need to revisit a project saved there.
 
-- **Your own dumps of the original toys.** TamaKit uses only Bandai's own ROMs: the Japanese P1, the Japanese P2
-  and the retail English P1 (byte-swapped, 16 KB-padded and packed copies of these are recognised too). It ships
-  no ROM content of any kind; translations and modified ROMs are not loaded.
-- Python 3.10 or newer, standard library only. On Windows, `TamaKit.exe` offers to fetch Python on first start.
+![Studio’s ROM library showing the seven supported editions](docs/studio/library.png)
 
-Builds are ROM files for emulators such as TamaTool. The toys themselves run from a mask ROM that cannot be
-rewritten.
+## Start Studio
 
-## In your browser
+1. Extract the entire ZIP. You’ll need [Python 3.10 or newer](https://www.python.org/downloads/).
+2. Open a terminal in the extracted `TamaKit-Studio` folder. Run `py Start-TamaKit.py` on Windows or `python3 Start-TamaKit.py` on macOS or Linux.
+3. Keep the terminal open. If the browser doesn’t open, visit `http://127.0.0.1:18842/`.
+4. Choose **Add ROMs** and select your original dump, or open **Workshop** to start drawing without one.
 
-**Try it now: https://supercodingbear.github.io/tamakit/**
+The download runs offline. Files stay in the browser profile you use. Keep a backup of your originals. Builds run in emulators and can’t be written back to the original toys.
 
-TamaKit also runs as a web page, with nothing to install: `python3 tools/make_web.py . site` makes the site, ready for
-GitHub Pages (docs/WEB.md). Your ROM files stay in your browser. Tried in Chrome only so far.
+## Try a first project
 
-## Start
+| I want to… | Start here |
+| --- | --- |
+| Raise different adults from two eggs | Open **Growth Lab**, pick a P1 or P2 edition and choose **Open two eggs + 5 games**. |
+| Make room for new characters | In **Games & extras**, choose **More room for characters** or compare the space saved by removing one game. |
+| Keep training and add an arcade | In **Growth Lab**, select your Digital Monster and choose **Open 3 games + expanded art**. Press C on Training to play or B to train. |
+| Share something I made | Open **Workshop**, draw a character or edit the SYNC minigame, then download your original creation as a `.tkcreate` file. |
 
-```
-python3 -m tamakit app        # the app, full screen (add --window for a window)
-python3 -m tamakit gui        # the app in your browser
-```
+Use **Save** to keep an editable project. Choose **Build & play** to try it. You can switch between guided and advanced editing on P1 and P2.
 
-Put your dumps in `roms/` first. On Windows, unzip `TamaKit-windows.zip` and double-click `TamaKit.exe`
-(docs/WINDOWS.md).
+[Mobile layout](docs/studio/mobile.png) · [User guide and native setup](https://github.com/SuperCodingBear/tamakit/blob/2.15.1/TamaKit-Studio/README.md) · [Changelog](CHANGELOG.md)
 
-## Inside
+## Supported originals
 
-- A beginner path (pick a Tamagotchi, a character, draw it, change how it behaves, secrets, extras, build) and
-  Advanced editors for tables, sound, scenes, games, menus, the evolution tree and modules.
-- **Share as a mod**: one `.tkmod` file, with no ROM content, that others open with their own ROM (docs/MODS.md).
-- **Other pets (first step)**: play other Bandai pets on the same chip family (Angel, Umino, Mothra, Digital
-  Monster) and redraw the pictures they show on screen (docs/OTHER_PETS.md).
-- **Help**: recipes for the common things, and a short tour.
+| Model | Original editions | Standard size |
+| --- | --- | ---: |
+| Tamagotchi P1 | Japanese and retail English | 12,288 bytes |
+| Tamagotchi P2 | Japanese | 12,288 bytes |
+| Digital Monster | V1, V2, V3 and V4 | 16,384 bytes |
 
-Start with docs/USER_GUIDE.md. For the code, docs/DEVELOPER.md.
+Studio identifies each edition by its contents. Translations, modified builds and alternate revisions are unsupported. You only need the file for the pet you want to edit.
 
-## Known limits
+### Upgrading from 1.x
 
-- **Emulators only.** Builds are ROM files for TamaTool and other emulators. The toys run from a mask ROM, burnt at
-  the factory, which cannot be rewritten.
-- **Tamagotchi P1 and P2.** Other Bandai pets on the same chip family (Angel, Umino, Mothra, Digital Monster) are a
-  first step: you can play them and redraw the pictures they show on screen, but not change their evolutions, care
-  or games yet.
-- **Translate** lists the text screens the emulator reaches by itself (food, lights, game, status). The game decides
-  where each tile goes, so a word can fill its screen's cells but not more. Each ROM has three spare tiles (3C, 3D,
-  3E) for extra letters. The first three status pages are placed by the game's code: their tiles can be redrawn,
-  not moved.
-- **Animation mockups** (Tables → Animation steps) are drawn from the game's tables; Build & preview plays the real
-  ROM.
-- **Windows:** fetching Python on first start (when none is installed) has not yet been tried on Windows itself. If
-  it fails, install Python 3.10+ from python.org.
-- **Room.** The original 12 KB size leaves little space. The app shows what is left, and "Make it fit" lists the
-  ways out that build.
+Keep your old installation and browser data until you’ve checked your projects. The downloaded Studio runs at a different browser address from GitHub Pages, so it won’t automatically see projects or pet saves stored there.
 
-## Tests
+Sharing has changed. New `.tkmod` files identify built-in presets. They don’t carry custom edits. Use Workshop for original creations and keep full projects, built ROMs and pet saves private. Older mods may require the version that created them.
 
-With your dumps in `roms/`: `python3 tests/quick.py` (a few minutes) or `python3 tests/run_all.py` (the full run).
-Every build is also checked by the app itself: a static check of the code and a run in the emulator.
+This release supports the seven editions listed above. If you’re working with Angel, Umino or Mothra, keep using your previous installation.
+
+## Source and credits
+
+For Studio, use the [2.15.1 source tag](https://github.com/SuperCodingBear/tamakit/tree/2.15.1/TamaKit-Studio) or the download above. The root-level editor code and older guides on `main` are for 1.1.1.
+
+Studio is made by **Skrunkly** and released under the [GNU GPL v3 or later](LICENSE). The emulator uses [tamalib](https://github.com/jcrona/tamalib) by Jean-Christophe Rona. See the [Studio source](https://github.com/SuperCodingBear/tamakit/tree/2.15.1/TamaKit-Studio), [credits](https://github.com/SuperCodingBear/tamakit/blob/2.15.1/TamaKit-Studio/CREDITS.md) and [third-party notices](https://github.com/SuperCodingBear/tamakit/blob/2.15.1/TamaKit-Studio/site/THIRD_PARTY.md).
+
+> I’m Skrunkly, the creator of TamaKit. I’m not affiliated with Bandai. The TamaKit application contains no Bandai code and comes with no ROMs. Please support Bandai by buying their current Tamagotchi products.
