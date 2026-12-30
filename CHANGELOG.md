@@ -12,11 +12,11 @@
 
 ### Upgrading from 1.x
 
-Keep your old installation and browser data until you’ve checked your projects. The downloaded Studio runs at a different browser address from GitHub Pages, so it won’t automatically see projects or pet saves stored there.
+The [hosted editor](https://supercodingbear.github.io/tamakit/) now runs 2.15.1. Use the same browser profile to reopen supported projects. The offline download has separate storage.
 
 Sharing has changed. New `.tkmod` files identify built-in presets. They don’t carry custom edits. Use Workshop for original creations and keep full projects, built ROMs and pet saves private. Older mods may require the version that created them.
 
-This release supports Japanese and retail English P1, Japanese P2 and Digital Monster V1–V4. If you’re working with Angel, Umino or Mothra, keep using your previous installation.
+This release supports Japanese and retail English P1, Japanese P2 and Digital Monster V1–V4.
 
 ## 1.1.1 — sound in the browser (26 December 2026)
 
@@ -52,8 +52,7 @@ This release supports Japanese and retail English P1, Japanese P2 and Digital Mo
 - **Share as a mod:** one .tkmod file with no ROM content. Others open it with their own ROM.
 
 **Other**
-- **Other pets (first step):** play Angel, Umino, Mothra and Digital Monster dumps, and redraw the pictures they show,
-  each redraw checked on screen.
+- **Early picture editor.** Version 1.0 could play additional virtual pets and check redrawn pictures on screen.
 - Help: recipes for the common things, and a first-run tour.
 - Loads only Bandai's own dumps: Japanese P1, Japanese P2 and the retail English P1.
 - Windows package; the app fetches Python on first start if none is installed.

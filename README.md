@@ -2,13 +2,15 @@
 
 Design a pet, change how it grows and build an arcade for it. TamaKit Studio is a free, open-source editor for the original Tamagotchi P1 and P2 and Digital Monster V1–V4. Edit locally and play your build in the included emulator.
 
-**[Download Studio 2.15.1](https://raw.githubusercontent.com/SuperCodingBear/tamakit/1dc49fe7b4dc66ddbae579d2d60510264e3c3156/2.15.1/TamaKit-Studio-2.15.1.zip) · [Release notes](https://github.com/SuperCodingBear/tamakit/releases/tag/2.15.1) · [SHA-256](https://raw.githubusercontent.com/SuperCodingBear/tamakit/1dc49fe7b4dc66ddbae579d2d60510264e3c3156/2.15.1/TamaKit-Studio-2.15.1.zip.sha256)**
+**[Open TamaKit Studio 2.15.1 in your browser](https://supercodingbear.github.io/tamakit/)**
 
-[Open the older 1.1.1 browser editor](https://supercodingbear.github.io/tamakit/) if you need to revisit a project saved there.
+Choose **Add ROMs** to open your own supported original, or start drawing in **Workshop** without a ROM. The editor runs in your browser. Your ROMs and projects stay on your device.
+
+**[Download Studio 2.15.1](https://raw.githubusercontent.com/SuperCodingBear/tamakit/1dc49fe7b4dc66ddbae579d2d60510264e3c3156/2.15.1/TamaKit-Studio-2.15.1.zip) · [Release notes](https://github.com/SuperCodingBear/tamakit/releases/tag/2.15.1) · [SHA-256](https://raw.githubusercontent.com/SuperCodingBear/tamakit/1dc49fe7b4dc66ddbae579d2d60510264e3c3156/2.15.1/TamaKit-Studio-2.15.1.zip.sha256)**
 
 ![Studio’s ROM library showing the seven supported editions](docs/studio/library.png)
 
-## Start Studio
+## Run the offline download
 
 1. Extract the entire ZIP. You’ll need [Python 3.10 or newer](https://www.python.org/downloads/).
 2. Open a terminal in the extracted `TamaKit-Studio` folder. Run `py Start-TamaKit.py` on Windows or `python3 Start-TamaKit.py` on macOS or Linux.
@@ -42,11 +44,13 @@ Studio identifies each edition by its contents. Translations, modified builds an
 
 ### Upgrading from 1.x
 
-Keep your old installation and browser data until you’ve checked your projects. The downloaded Studio runs at a different browser address from GitHub Pages, so it won’t automatically see projects or pet saves stored there.
+Open the hosted editor in the same browser profile and choose **Open project**. Keep your browser data and backups until you’ve checked your projects. Clearing site data can erase your work. The hosted editor and the downloaded version use separate storage.
 
-Sharing has changed. New `.tkmod` files identify built-in presets. They don’t carry custom edits. Use Workshop for original creations and keep full projects, built ROMs and pet saves private. Older mods may require the version that created them.
+To resume a pet from a trusted `.tkpet` file, rebuild the same game, press **Play**, then choose **Load pet → Open older .tkpet file**. The save needs an exact match. Some older projects and mods may require their original version.
 
-This release supports the seven editions listed above. If you’re working with Angel, Umino or Mothra, keep using your previous installation.
+Sharing has changed. New `.tkmod` files identify built-in presets. They don’t carry custom edits. Use Workshop for original creations and keep full projects, built ROMs and pet saves private.
+
+Only projects for the seven supported editions can be opened in Studio.
 
 ## Source and credits
 
