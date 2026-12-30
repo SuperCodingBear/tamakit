@@ -199,6 +199,8 @@ def source(files):
                     "CREDITS.md",
                     "CHANGELOG.md",
                     "release/guard.py",
+                    "release/github.py",
+                    "release/test_github.py",
                     "release/test_guard.py",
                     "release/hooks/pre-push",
                     "release/scope.json",

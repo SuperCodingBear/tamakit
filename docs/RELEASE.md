@@ -39,3 +39,27 @@ python3 -I release/guard.py --ref main --distribution gh-pages --distribution do
 ```
 
 The checks catch known identifiers and unexpected bytes. They cannot establish ownership, interpret arbitrary screenshots or replace review of changes to the policy itself.
+
+## GitHub enforcement
+
+Open a pull request to `main`. The `public-scope` job checks the proposed merge, rebuilds the offline ZIP from the reviewed files, compares its SHA-256, checks the browser files and validates the release notes. It needs no local cartridges. Keep the local hook enabled. A pull request or a new branch in a public repository is already visible before GitHub runs checks.
+
+Repository rulesets enforce the following boundaries when active.
+
+| Target | Required GitHub Actions status | Additional restrictions |
+| --- | --- | --- |
+| `main` | `public-scope` | Up-to-date pull request, no force push or deletion |
+| `gh-pages` | `public-site` | Checked site commit, no force push or deletion |
+| `downloads` | `public-download` | Checked ZIP and checksum commit, no force push or deletion |
+| All tags | `public-release` | Check on creation, no moves or deletion |
+
+Use `python3 -I release/github.py status` with GitHub CLI to inspect the server rules. A repository administrator can run `python3 -I release/github.py install` to create missing rules and verify the empty bypass lists. It stops on a conflicting definition. The `export` command writes four ruleset JSON files in the current directory for import in Settings → Rules → Rulesets. Run it outside the checkout. Review the bypass lists in Settings since read-only tokens may not see them.
+
+### Publishing from main
+
+1. Complete the local checks above. Put the new version first in the changelog using the existing heading format. The publisher uses that section and the creator notice in the README for the release notes.
+2. Merge the checked pull request. In **Actions → Public release checks → Run workflow**, select `main`. A blank version runs verification only. Enter the exact new version from `release/review.json` to publish.
+3. The write job runs only after verification. It rechecks the files and active rules, rejects an existing tag, verifies both remote trees, and approves only their exact commits before moving either branch. It requests a Pages build and creates a tag and release with a download link pinned to the verified commit.
+4. Check the Pages deployment, release links and downloaded checksum. Update version-specific README links through a checked pull request. GitHub performs publication in separate operations. If interrupted, inspect the branch tips, Pages build and tag before retrying. Never move an existing tag.
+
+Limit write access to trusted maintainers. GitHub rulesets govern Git references. They cannot inspect an attachment or text someone adds directly in the Releases interface, prevent administrators from changing rules, or guarantee that a proposed workflow change is safe. Review changes to the workflow and release policy carefully. Publish through the checked workflow and keep local input files off GitHub.

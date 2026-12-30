@@ -2,23 +2,51 @@ name: Public release checks
 
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
-    tags: ['*']
+    tags: ['**']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Leave blank to verify only. Enter the reviewed, unreleased version to publish from main.'
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 jobs:
   public-scope:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Check the public tree and packaged browser
-        run: python3 -I release/guard.py --ref HEAD
+      - name: Verify the source, rebuild the ZIP and check the site and release notes
+        run: python3 -I release/github.py verify
       - name: Exercise rejection cases with synthetic inputs
-        run: python3 -I release/test_guard.py
+        run: |
+          python3 -I release/test_guard.py
+          python3 -I release/test_github.py
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.version != '' && github.repository == 'SuperCodingBear/tamakit'
+    needs: public-scope
+    concurrency: publish-studio
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      statuses: write
+      pages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Recheck the approved commit and publish only the verified files
+        env:
+          CONFIRM_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I release/github.py publish
